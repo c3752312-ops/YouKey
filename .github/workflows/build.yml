@@ -1,0 +1,972 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create project files
+        run: |
+          set -e
+          mkdir -p YouKey && cd YouKey
+          mkdir -p "$(dirname 'app/build.gradle')"
+          cat > 'app/build.gradle' <<'END_OF_YOUKEY_FILE'
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.youkey.keyboard'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.youkey.keyboard'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+              buildTypes { release { minifyEnabled false } }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = '17' }
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/AndroidManifest.xml')"
+          cat > 'app/src/main/AndroidManifest.xml' <<'END_OF_YOUKEY_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/ic_key"
+                  android:label="YouKey"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <service
+                      android:name=".KeyboardService"
+                      android:exported="true"
+                      android:label="YouKey"
+                      android:permission="android.permission.BIND_INPUT_METHOD">
+                      <intent-filter>
+                          <action android:name="android.view.InputMethod" />
+                      </intent-filter>
+                      <meta-data android:name="android.view.im" android:resource="@xml/method" />
+                  </service>
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/assets/words_en.txt')"
+          cat > 'app/src/main/assets/words_en.txt' <<'END_OF_YOUKEY_FILE'
+          the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been has had did does made said am
+          i'm don't it's that's can't you're i'll didn't won't isn't i've we're they're what's he's she's let's there's wasn't couldn't wouldn't shouldn't doesn't haven't hasn't aren't weren't i'd you'll we'll they'll you've we've
+          hello hi hey thanks thank please okay ok yes yeah sorry love today tomorrow tonight yesterday night morning evening later soon always never maybe really right going doing coming something nothing everything someone anyone everyone friend friends phone message messages call text email home house school work office city country world life family mother father brother sister child children man woman boy girl name place thing things problem question answer number part water food money car room door hand head eyes face heart mind word words story game games music movie video photo picture online internet computer keyboard app
+          feel feeling need needs seem seems leave keep let begin start started stop try tried tell told ask asked show showed hear heard play played run ran move live believe bring brought happen happened write wrote provide sit stand lose pay meet include continue set learn lead understand watch follow change turn help talk talked open walk win offer remember consider appear buy wait serve send expect build stay fall cut reach remain suggest raise pass sell require report decide pull
+          big small large old young high low early late next last long short own same different important few able sure real best better worse bad free full hard easy hot cold nice happy sad beautiful fine true whole possible special
+          again against between during without within before under above below while until since both each every another such more less enough already almost often sometimes quite rather too very still yet ever far near away together around through across along among upon off down once twice
+          although though however whether either neither unless myself yourself himself herself itself ourselves themselves mine yours hers ours theirs whom whose where why
+          great little long much many those here being got went came put find thing where still world very after
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/assets/words_ru.txt')"
+          cat > 'app/src/main/assets/words_ru.txt' <<'END_OF_YOUKEY_FILE'
+          и в не на я что он с как а это по но они к у мы из за то так же все от его она вы ты бы для о мне когда уже или да только если еще был нет есть ее меня ему ни до были быть будет может них даже тебя себя там тут чтобы потом очень надо можно теперь после без сейчас здесь где чем тогда никто ничего один два три раз время человек день дело жизнь рука год слово работа место друг дом глаз вопрос голова
+          сказал сказала говорит говорить знаю знать хочу хотеть могу мочь буду давай привет пока спасибо пожалуйста хорошо плохо ладно конечно просто почему зачем какой какая какое какие такой такая такое такие этот эта эти тот те наш наша наши ваш ваша ваши мой моя мое мои твой твоя твое твои свой своя свое свои который которая которые которое вообще опять снова тоже также куда откуда сюда туда всегда никогда иногда часто редко
+          завтра сегодня вчера утро вечер ночь неделя месяц утром вечером ночью днем люди дети ребенок мама папа брат сестра муж жена семья мужчина женщина парень девушка друзья город страна мир земля вода еда деньги машина дорога улица комната дверь окно стол книга письмо телефон сообщение звонок почта компьютер клавиатура интернет игра фильм музыка видео фото картинка
+          идти пойти видеть смотреть думать любить жить делать дать взять работать понять ждать помнить найти писать читать звонить купить пришел пришла пришли ушел сделал сделать сделаю сможешь можешь хочешь хотим идем едем будем будешь будут было была бывает нужно нужен нужна нужны должен должна нельзя
+          новый старый большой маленький хороший плохой красивый первый последний другой каждый целый самый разный важный главный сильный
+          здравствуйте добрый доброе спокойной благодарю извините прости отлично класс круто окей наверное возможно точно правда согласен согласна понятно ясно жаль рад рада
+          над под при про через между перед около вместо кроме среди против потому поэтому однако зато либо будто словно кто кого чего кому чему кем нам нас вам вас им их ним ними ней нее него нему нем весь вся всех всем всего сколько столько чей
+          минута час секунда позже скоро давно недавно рано поздно ноль четыре пять шесть семь восемь девять десять сто тысяча
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/KeyboardService.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/KeyboardService.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import android.content.SharedPreferences
+          import android.inputmethodservice.InputMethodService
+          import android.os.SystemClock
+          import android.text.InputType
+          import android.view.KeyEvent
+          import android.view.View
+          import android.view.inputmethod.EditorInfo
+          import android.view.inputmethod.InputConnection
+
+          class KeyboardService : InputMethodService(), KeyboardView.Listener {
+              private lateinit var kv: KeyboardView
+              private lateinit var st: SharedPreferences
+              private val lexes = HashMap<String, Lexicon>()
+              private var lang = "en"
+              private val composing = StringBuilder()          // слово, которое сейчас набирается
+              private var lastCorr: Pair<String, String>? = null  // (как набрал, на что исправили)
+              private var lastTail = ""
+              private var lastSpace = 0L
+              private var plain = false                        // пароль/почта/адрес/цифры: без подсказок и обучения
+
+              private fun lex() = lexes.getOrPut(lang) { Lexicon(this, lang) }
+
+              override fun onCreateInputView(): View {
+                  st = getSharedPreferences("settings", MODE_PRIVATE)
+                  lang = st.getString("lang", "en") ?: "en"
+                  kv = KeyboardView(this)
+                  kv.listener = this
+                  kv.setLanguage(lang)
+                  kv.lexicon = lex()
+                  return kv
+              }
+
+              override fun onEvaluateFullscreenMode() = false
+
+              override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+                  super.onStartInputView(info, restarting)
+                  composing.setLength(0)
+                  lastCorr = null
+                  val t = info?.inputType ?: 0
+                  val cls = t and InputType.TYPE_MASK_CLASS
+                  val v = t and InputType.TYPE_MASK_VARIATION
+                  plain = cls != InputType.TYPE_CLASS_TEXT || v == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                      v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+                      v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_URI
+                  kv.pal = Palette.load(this)
+                  window.window?.navigationBarColor = kv.pal.bg
+                  kv.smart = st.getBoolean("smart", true)
+                  kv.shift = 0
+                  kv.setSymbols(cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE)
+                  refreshSuggest()
+                  refreshCaps()
+              }
+
+              override fun onFinishInput() {
+                  super.onFinishInput()
+                  currentInputConnection?.finishComposingText()
+                  composing.setLength(0)
+                  lexes.values.forEach { it.save() }
+                  if (::kv.isInitialized) kv.saveOffsets()
+              }
+
+              override fun onUpdateSelection(
+                  oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int
+              ) {
+                  super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+                  if (!::kv.isInitialized) return
+                  // Курсор ушёл из набираемого слова — слово закончено
+                  if (composing.isNotEmpty() && (candidatesStart == -1 || newSelStart != candidatesEnd)) {
+                      composing.setLength(0)
+                      currentInputConnection?.finishComposingText()
+                      refreshSuggest()
+                  }
+              }
+
+              // ───────── клавиши ─────────
+
+              override fun onKey(code: Int) {
+                  val ic = currentInputConnection ?: return
+                  when (code) {
+                      Layouts.DEL -> del(ic)
+                      Layouts.LANG -> {
+                          commitWord(ic, false)
+                          lang = if (lang == "en") "ru" else "en"
+                          st.edit().putString("lang", lang).apply()
+                          kv.setLanguage(lang)
+                          kv.lexicon = lex()
+                          refreshSuggest()
+                      }
+                      Layouts.ENTER -> { commitWord(ic, true); lastCorr = null; enter(ic) }
+                      Layouts.SPACE -> space(ic)
+                      else -> {
+                          val ch = code.toChar()
+                          if (!plain && (ch.isLetter() || (ch == '\'' && composing.isNotEmpty() && lang == "en"))) {
+                              lastCorr = null
+                              composing.append(ch)
+                              ic.setComposingText(composing.toString(), 1)
+                              refreshSuggest()
+                          } else {
+                              commitWord(ic, true)
+                              if (lastCorr != null) lastTail = ch.toString()
+                              ic.commitText(ch.toString(), 1)
+                          }
+                      }
+                  }
+                  refreshCaps()
+              }
+
+              private fun del(ic: InputConnection) {
+                  if (composing.isNotEmpty()) {
+                      composing.setLength(composing.length - 1)
+                      if (composing.isEmpty()) ic.commitText("", 1) else ic.setComposingText(composing.toString(), 1)
+                      refreshSuggest()
+                      return
+                  }
+                  // Сразу после автоисправления Backspace возвращает слово как было набрано
+                  val lc = lastCorr
+                  if (lc != null) {
+                      val want = lc.second + lastTail
+                      if (ic.getTextBeforeCursor(want.length, 0)?.toString() == want) {
+                          ic.deleteSurroundingText(want.length, 0)
+                          composing.append(lc.first)
+                          ic.setComposingText(composing.toString(), 1)
+                          lex().keep(lc.first.lowercase())
+                          lastCorr = null
+                          refreshSuggest()
+                          return
+                      }
+                  }
+                  lastCorr = null
+                  sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+              }
+
+              private fun space(ic: InputConnection) {
+                  val now = SystemClock.uptimeMillis()
+                  if (composing.isNotEmpty() && !plain) {
+                      commitWord(ic, true)
+                      if (lastCorr != null) lastTail = " "
+                      ic.commitText(" ", 1)
+                  } else {
+                      lastCorr = null
+                      val before = ic.getTextBeforeCursor(2, 0)?.toString() ?: ""
+                      // двойной пробел → точка и пробел
+                      if (!plain && now - lastSpace < 450 && before.length == 2 && before[1] == ' ' && before[0].isLetterOrDigit()) {
+                          ic.deleteSurroundingText(1, 0)
+                          ic.commitText(". ", 1)
+                      } else ic.commitText(" ", 1)
+                  }
+                  lastSpace = now
+              }
+
+              private fun enter(ic: InputConnection) {
+                  val o = currentInputEditorInfo?.imeOptions ?: 0
+                  val action = o and EditorInfo.IME_MASK_ACTION
+                  if ((o and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0 ||
+                      action == EditorInfo.IME_ACTION_NONE || action == EditorInfo.IME_ACTION_UNSPECIFIED
+                  ) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER) else ic.performEditorAction(action)
+              }
+
+              private fun commitWord(ic: InputConnection, allowCorrect: Boolean) {
+                  lastCorr = null
+                  if (composing.isEmpty()) return
+                  val typed = composing.toString()
+                  var out = typed
+                  if (allowCorrect && !plain && st.getBoolean("ac", true)) {
+                      lex().autoCorrect(typed)?.let { out = it; lastCorr = typed to it }
+                  }
+                  ic.commitText(out, 1)
+                  if (!plain) lex().learn(out.lowercase())
+                  composing.setLength(0)
+                  refreshSuggest()
+              }
+
+              override fun onSuggestion(text: String) {
+                  val ic = currentInputConnection ?: return
+                  ic.commitText("$text ", 1)
+                  composing.setLength(0)
+                  lastCorr = null
+                  lex().learn(text.lowercase())
+                  refreshSuggest()
+                  refreshCaps()
+              }
+
+              private fun refreshSuggest() {
+                  kv.prefix = composing.toString().lowercase()
+                  if (plain || composing.isEmpty()) { kv.setSuggestions(null, null, null); return }
+                  val s = lex().suggest(composing.toString(), st.getBoolean("ac", true))
+                  kv.setSuggestions(s.getOrNull(1), s.getOrNull(0), s.getOrNull(2))
+              }
+
+              // Автозаглавная буква в начале предложения
+              private fun refreshCaps() {
+                  val info = currentInputEditorInfo ?: return
+                  if (kv.shift == 0 && info.inputType != 0) {
+                      val m = currentInputConnection?.getCursorCapsMode(info.inputType) ?: 0
+                      if (m != 0) kv.shift = 1
+                  }
+              }
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/KeyboardView.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/KeyboardView.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import android.content.Context
+          import android.graphics.Canvas
+          import android.graphics.Paint
+          import android.graphics.Path
+          import android.graphics.Typeface
+          import android.os.Handler
+          import android.os.Looper
+          import android.os.SystemClock
+          import android.view.HapticFeedbackConstants
+          import android.view.MotionEvent
+          import android.view.View
+          import kotlin.math.abs
+          import kotlin.math.ln
+          import kotlin.math.max
+
+          /**
+           * Клавиатура целиком рисуется здесь: полоса подсказок + 4 ряда клавиш.
+           *
+           * Главная фишка — resolve(): касание превращается в клавишу не по «кто под пальцем»,
+           * а по вероятности = (насколько касание близко к клавише) × (насколько буква вероятна после уже набранного).
+           * Поэтому зоны нужных букв незаметно «раздуваются», а ненужных — сжимаются, как на iPhone.
+           * Центр каждой клавиши остаётся «якорем»: туда попадёшь всегда именно в ту букву, на которую нажал.
+           */
+          class KeyboardView(ctx: Context) : View(ctx) {
+              interface Listener {
+                  fun onKey(code: Int)
+                  fun onSuggestion(text: String)
+              }
+
+              private class K(val code: Int, val label: String, val x0: Float, val x1: Float, val row: Int) {
+                  val isLetter get() = code > 32 && label.length == 1 && label[0].isLetter()
+                  val isChar get() = isLetter || code == Layouts.SPACE
+                  var top = 0f
+                  var bottom = 0f
+                  val cx get() = (x0 + x1) / 2
+                  val cy get() = (top + bottom) / 2
+              }
+
+              private class P(var key: K?, val strip: Boolean)
+
+              var listener: Listener? = null
+              var pal: Palette = Palette.load(ctx)
+                  set(v) { field = v; invalidate() }
+              var lexicon: Lexicon? = null
+              var prefix = ""
+              var smart = true
+              var shift = 0                       // 0 выкл, 1 одна заглавная, 2 caps lock
+                  set(v) { field = v; invalidate() }
+
+              private var lang = "en"
+              private var symbols = false
+              private val sugg = arrayOfNulls<String>(3)
+              private val keys = ArrayList<K>()
+              private val ptrs = HashMap<Int, P>()
+
+              private val d = resources.displayMetrics.density
+              private val stripH = 46 * d
+              private val rowH = 54 * d
+              private val pad = 5 * d
+              private val gap = 4 * d
+              private var unit = 1f
+              private var offX = 0f      // выученное смещение касаний пальца (в пикселях)
+              private var offY = 0f
+              private var lastShiftTap = 0L
+
+              private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+              private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+              private val path = Path()
+              private val handler = Handler(Looper.getMainLooper())
+              private val repeat = object : Runnable {
+                  override fun run() { listener?.onKey(Layouts.DEL); handler.postDelayed(this, 55) }
+              }
+
+              init {
+                  paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                  offX = prefs.getFloat("ox", 0f)
+                  offY = prefs.getFloat("oy", 0f)
+              }
+
+              fun setLanguage(l: String) { lang = l; rebuild() }
+              fun setSymbols(b: Boolean) { symbols = b; rebuild() }
+              fun setSuggestions(l: String?, m: String?, r: String?) { sugg[0] = l; sugg[1] = m; sugg[2] = r; invalidate() }
+              fun saveOffsets() { prefs.edit().putFloat("ox", offX).putFloat("oy", offY).apply() }
+
+              override fun onMeasure(w: Int, h: Int) {
+                  setMeasuredDimension(MeasureSpec.getSize(w), (stripH + 4 * rowH + 2 * pad).toInt())
+              }
+
+              override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { rebuild() }
+              override fun onDetachedFromWindow() { handler.removeCallbacks(repeat); super.onDetachedFromWindow() }
+
+              private fun rebuild() {
+                  keys.clear()
+                  if (width == 0) return
+                  val rows = Layouts.rows(lang, symbols)
+                  val usable = width - 2 * pad
+                  unit = usable / rows[0].fold(0f) { a, s -> a + s.w }
+                  rows.forEachIndexed { r, row ->
+                      val tot = row.fold(0f) { a, s -> a + s.w }
+                      var x = pad
+                      for (s in row) {
+                          val w = usable * s.w / tot
+                          if (s.code != Layouts.SPACER) {
+                              val k = K(s.code, s.label, x + gap / 2, x + w - gap / 2, r)
+                              k.top = stripH + pad + r * rowH + gap / 2
+                              k.bottom = stripH + pad + (r + 1) * rowH - gap / 2
+                              keys.add(k)
+                          }
+                          x += w
+                      }
+                  }
+                  invalidate()
+              }
+
+              // ───────── определение клавиши ─────────
+
+              private fun physical(x: Float, y: Float): K? {
+                  if (keys.isEmpty()) return null
+                  val r = ((y - stripH - pad) / rowH).toInt().coerceIn(0, 3)
+                  var best: K? = null
+                  var bd = Float.MAX_VALUE
+                  for (k in keys) if (k.row == r) {
+                      val dist = if (x < k.x0) k.x0 - x else if (x > k.x1) x - k.x1 else 0f
+                      if (dist < bd) { bd = dist; best = k }
+                  }
+                  return best
+              }
+
+              // Расстояние до «ядра» клавиши; у длинного пробела ядро растянуто, а край — как у обычной клавиши
+              private fun dxEff(k: K, x: Float) = max(0f, abs(x - k.cx) - max(0f, (k.x1 - k.x0) / 2 - unit / 2))
+
+              private fun resolve(x: Float, y: Float): K? {
+                  val ph = physical(x, y) ?: return null
+                  val lx = lexicon
+                  if (!smart || symbols || lx == null || !ph.isChar) return ph
+                  if (dxEff(ph, x) < 0.3f * unit && abs(y - ph.cy) < 0.3f * rowH) return ph   // якорь
+                  val ax = x - offX
+                  val ay = y - offY
+                  val lam = if (prefix.isEmpty()) 0.25f else 0.5f      // в начале слова контекста мало — доверяем меньше
+                  var best = ph
+                  var bs = -1e9f
+                  for (k in keys) {
+                      if (!k.isChar) continue
+                      val dx = dxEff(k, ax) / (0.30f * unit)
+                      val dy = abs(ay - k.cy) / (0.36f * rowH)
+                      if (dx > 3f || dy > 3f) continue
+                      val p = (if (k.code == Layouts.SPACE) lx.spaceProb(prefix) else lx.nextProb(prefix, k.label[0]))
+                          .coerceAtLeast(0.0625f)
+                      val s = -0.5f * (dx * dx + dy * dy) + lam * ln(p)
+                      if (s > bs) { bs = s; best = k }
+                  }
+                  return best
+              }
+
+              // ───────── касания ─────────
+
+              override fun onTouchEvent(e: MotionEvent): Boolean {
+                  when (e.actionMasked) {
+                      MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                          val i = e.actionIndex
+                          down(e.getPointerId(i), e.getX(i), e.getY(i))
+                      }
+                      MotionEvent.ACTION_MOVE -> for (i in 0 until e.pointerCount) move(e.getPointerId(i), e.getX(i), e.getY(i))
+                      MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                          val i = e.actionIndex
+                          up(e.getPointerId(i), e.getX(i), e.getY(i))
+                      }
+                      MotionEvent.ACTION_CANCEL -> { ptrs.clear(); handler.removeCallbacks(repeat); invalidate() }
+                  }
+                  return true
+              }
+
+              private fun down(id: Int, x: Float, y: Float) {
+                  if (y < stripH) { ptrs[id] = P(null, true); invalidate(); return }
+                  val k = resolve(x, y)
+                  ptrs[id] = P(k, false)
+                  performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                  if (k?.code == Layouts.DEL) {
+                      listener?.onKey(Layouts.DEL)
+                      handler.postDelayed(repeat, 380)
+                  }
+                  invalidate()
+              }
+
+              private fun move(id: Int, x: Float, y: Float) {
+                  val p = ptrs[id] ?: return
+                  if (p.strip || p.key?.code == Layouts.DEL) return
+                  val k = resolve(x, y)
+                  if (k !== p.key) { p.key = k; invalidate() }
+              }
+
+              private fun up(id: Int, x: Float, y: Float) {
+                  val p = ptrs.remove(id) ?: return
+                  if (p.strip) {
+                      if (y < stripH) {
+                          val i = (x / (width / 3f)).toInt().coerceIn(0, 2)
+                          sugg[i]?.let { listener?.onSuggestion(it) }
+                      }
+                      invalidate(); return
+                  }
+                  var k = p.key ?: run { invalidate(); return }
+                  if (k.code == Layouts.DEL) { handler.removeCallbacks(repeat); invalidate(); return }
+                  if (k.isChar) k = resolve(x, y) ?: k
+                  // Учимся: куда в среднем попадает палец внутри «своей» клавиши
+                  val ph = physical(x, y)
+                  if (smart && ph != null && ph === k && k.isLetter) {
+                      offX = (offX + 0.02f * ((x - k.cx) - offX)).coerceIn(-0.2f * unit, 0.2f * unit)
+                      offY = (offY + 0.02f * ((y - k.cy) - offY)).coerceIn(-0.2f * rowH, 0.2f * rowH)
+                  }
+                  press(k)
+                  invalidate()
+              }
+
+              private fun press(k: K) {
+                  when (k.code) {
+                      Layouts.SHIFT -> {
+                          val now = SystemClock.uptimeMillis()
+                          val dbl = now - lastShiftTap < 350
+                          shift = when { shift == 2 -> 0; shift == 1 && dbl -> 2; shift == 1 -> 0; else -> 1 }
+                          lastShiftTap = now
+                      }
+                      Layouts.SYM -> { symbols = true; rebuild() }
+                      Layouts.ABC -> { symbols = false; rebuild() }
+                      Layouts.LANG, Layouts.ENTER, Layouts.SPACE -> listener?.onKey(k.code)
+                      else -> {
+                          val s = if (shift != 0 && k.isLetter) k.label.uppercase() else k.label
+                          listener?.onKey(s[0].code)
+                          if (shift == 1 && k.isLetter) shift = 0
+                      }
+                  }
+              }
+
+              // ───────── рисование ─────────
+
+              override fun onDraw(c: Canvas) {
+                  c.drawColor(pal.bg)
+                  drawStrip(c)
+                  for (k in keys) drawKey(c, k)
+                  for (p in ptrs.values) { val k = p.key; if (k != null && k.isLetter) drawBubble(c, k) }
+              }
+
+              private fun txt(c: Canvas, s: String, x: Float, cy: Float, size: Float, maxW: Float = 1e9f) {
+                  paint.style = Paint.Style.FILL
+                  paint.textAlign = Paint.Align.CENTER
+                  paint.textSize = size
+                  val w = paint.measureText(s)
+                  if (w > maxW) paint.textSize = size * maxW / w
+                  val fm = paint.fontMetrics
+                  c.drawText(s, x, cy - (fm.ascent + fm.descent) / 2, paint)
+              }
+
+              private fun drawStrip(c: Canvas) {
+                  val w = width / 3f
+                  for (i in 0..2) {
+                      val s = sugg[i] ?: continue
+                      paint.color = if (i == 1) pal.text else pal.dim
+                      txt(c, s, w * i + w / 2, stripH / 2, 17 * d, w - 16 * d)
+                  }
+                  if (sugg[1] != null) {
+                      paint.color = pal.dim; paint.alpha = 70; paint.strokeWidth = d
+                      c.drawLine(w, 12 * d, w, stripH - 12 * d, paint)
+                      c.drawLine(2 * w, 12 * d, 2 * w, stripH - 12 * d, paint)
+                      paint.alpha = 255
+                  }
+              }
+
+              private fun drawKey(c: Canvas, k: K) {
+                  val down = ptrs.values.any { it.key === k }
+                  val isFn = k.code == Layouts.SHIFT || k.code == Layouts.DEL || k.code == Layouts.SYM ||
+                      k.code == Layouts.ABC || k.code == Layouts.LANG
+                  var bg = if (k.code == Layouts.ENTER) pal.accent else if (isFn) pal.fn else pal.key
+                  var fg = if (k.code == Layouts.ENTER) pal.onAccent else pal.text
+                  if (k.code == Layouts.SHIFT && shift != 0) { bg = pal.accent; fg = pal.onAccent }
+                  if (down) { bg = pal.keyDown; fg = pal.text }
+                  val r = if (down) 22 * d else 13 * d       // при нажатии клавиша «округляется»
+                  paint.style = Paint.Style.FILL
+                  paint.color = bg
+                  c.drawRoundRect(k.x0, k.top, k.x1, k.bottom, r, r, paint)
+                  paint.color = fg
+                  when {
+                      k.code == Layouts.SHIFT || k.code == Layouts.DEL || k.code == Layouts.ENTER -> icon(c, k, fg)
+                      k.code == Layouts.SPACE -> { paint.color = pal.dim; txt(c, if (lang == "ru") "Русский" else "English", k.cx, k.cy, 13 * d) }
+                      k.isLetter -> txt(c, if (shift != 0) k.label.uppercase() else k.label, k.cx, k.cy, 23 * d)
+                      else -> txt(c, k.label, k.cx, k.cy, if (k.label.length > 1) 15 * d else 22 * d)
+                  }
+              }
+
+              private fun icon(c: Canvas, k: K, color: Int) {
+                  val s = 9 * d
+                  val x = k.cx
+                  val y = k.cy
+                  paint.color = color
+                  paint.strokeWidth = 2f * d
+                  paint.strokeCap = Paint.Cap.ROUND
+                  paint.strokeJoin = Paint.Join.ROUND
+                  path.reset()
+                  when (k.code) {
+                      Layouts.SHIFT -> {
+                          path.moveTo(x, y - s); path.lineTo(x + s, y + 0.1f * s); path.lineTo(x + 0.45f * s, y + 0.1f * s)
+                          path.lineTo(x + 0.45f * s, y + 0.85f * s); path.lineTo(x - 0.45f * s, y + 0.85f * s)
+                          path.lineTo(x - 0.45f * s, y + 0.1f * s); path.lineTo(x - s, y + 0.1f * s); path.close()
+                          paint.style = if (shift == 2) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
+                      }
+                      Layouts.DEL -> {
+                          path.moveTo(x - 1.1f * s, y); path.lineTo(x - 0.4f * s, y - 0.75f * s); path.lineTo(x + 1.1f * s, y - 0.75f * s)
+                          path.lineTo(x + 1.1f * s, y + 0.75f * s); path.lineTo(x - 0.4f * s, y + 0.75f * s); path.close()
+                          paint.style = Paint.Style.STROKE
+                          c.drawPath(path, paint)
+                          c.drawLine(x - 0.1f * s, y - 0.3f * s, x + 0.6f * s, y + 0.3f * s, paint)
+                          c.drawLine(x - 0.1f * s, y + 0.3f * s, x + 0.6f * s, y - 0.3f * s, paint)
+                          return
+                      }
+                      else -> {
+                          path.moveTo(x + 0.9f * s, y - 0.7f * s); path.lineTo(x + 0.9f * s, y + 0.1f * s); path.lineTo(x - 0.9f * s, y + 0.1f * s)
+                          path.moveTo(x - 0.3f * s, y - 0.5f * s); path.lineTo(x - 0.9f * s, y + 0.1f * s); path.lineTo(x - 0.3f * s, y + 0.7f * s)
+                          paint.style = Paint.Style.STROKE
+                      }
+                  }
+                  c.drawPath(path, paint)
+              }
+
+              private fun drawBubble(c: Canvas, k: K) {
+                  val bw = (k.x1 - k.x0) * 1.35f
+                  val bh = 52 * d
+                  val bottom = k.top + 8 * d
+                  val top = bottom - bh
+                  val l = (k.cx - bw / 2).coerceIn(2 * d, width - bw - 2 * d)
+                  paint.style = Paint.Style.FILL
+                  paint.color = pal.keyDown
+                  c.drawRoundRect(l, top, l + bw, bottom, 16 * d, 16 * d, paint)
+                  paint.color = pal.text
+                  txt(c, if (shift != 0) k.label.uppercase() else k.label, l + bw / 2, (top + bottom) / 2 - 3 * d, 28 * d)
+              }
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/Layouts.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/Layouts.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import kotlin.math.abs
+
+          object Layouts {
+              const val SHIFT = -1
+              const val DEL = -2
+              const val SYM = -3
+              const val ABC = -4
+              const val LANG = -5
+              const val SPACER = -100
+              const val SPACE = 32
+              const val ENTER = 10
+
+              class Spec(val code: Int, val label: String, val w: Float)
+
+              private fun k(c: Char, w: Float = 1f) = Spec(c.code, c.toString(), w)
+              private fun letters(s: String) = s.map { k(it) }
+              private fun fn(code: Int, label: String, w: Float) = Spec(code, label, w)
+              private val gap = Spec(SPACER, "", 0.5f)
+
+              private val EN: List<List<Spec>> = listOf(
+                  letters("qwertyuiop"),
+                  listOf(gap) + letters("asdfghjkl") + gap,
+                  listOf(fn(SHIFT, "", 1.5f)) + letters("zxcvbnm") + fn(DEL, "", 1.5f),
+                  listOf(fn(SYM, "?123", 1.4f), k(','), fn(LANG, "EN", 1f), fn(SPACE, " ", 3.1f), k('\''), k('.'), fn(ENTER, "", 1.5f))
+              )
+              private val RU: List<List<Spec>> = listOf(
+                  letters("йцукенгшщзхъ"),
+                  listOf(gap) + letters("фывапролджэ") + gap,
+                  listOf(fn(SHIFT, "", 1.5f)) + letters("ячсмитьбю") + fn(DEL, "", 1.5f),
+                  listOf(fn(SYM, "?123", 1.5f), k(','), fn(LANG, "RU", 1f), fn(SPACE, " ", 5.5f), k('.'), fn(ENTER, "", 2f))
+              )
+              private val SYMS: List<List<Spec>> = listOf(
+                  letters("1234567890"),
+                  letters("@#$₽%&-+()"),
+                  letters("*\"':;!?/") + fn(DEL, "", 2f),
+                  listOf(fn(ABC, "ABC", 1.5f), k(','), fn(SPACE, " ", 5f), k('.'), fn(ENTER, "", 1.5f))
+              )
+
+              fun rows(lang: String, sym: Boolean): List<List<Spec>> = if (sym) SYMS else if (lang == "ru") RU else EN
+
+              // Положение букв на сетке — нужно, чтобы понимать, какие клавиши соседние (для исправления опечаток)
+              private val pos = HashMap<Char, Pair<Float, Float>>()
+
+              init {
+                  for (rows in listOf(EN, RU)) rows.take(3).forEachIndexed { r, row ->
+                      var x = 0f
+                      for (s in row) {
+                          if (s.code > 0 && s.label.length == 1) pos[s.label[0]] = Pair(x + s.w / 2, r.toFloat())
+                          x += s.w
+                      }
+                  }
+              }
+
+              fun adjacent(a: Char, b: Char): Boolean {
+                  val p = pos[a] ?: return false
+                  val q = pos[b] ?: return false
+                  return abs(p.first - q.first) < 1.3f && abs(p.second - q.second) <= 1f
+              }
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/Lexicon.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/Lexicon.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import android.content.Context
+          import kotlin.math.abs
+          import kotlin.math.ln
+          import kotlin.math.min
+
+          /**
+           * Словарь + языковая модель. Из него берутся:
+           *  - вероятность следующей буквы (для «умных» зон нажатия),
+           *  - автоисправление и подсказки,
+           *  - самообучение: слова, которые вы пишете, запоминаются.
+           */
+          class Lexicon(ctx: Context, val lang: String) {
+              private class Cand(val w: String, val cost: Float, val score: Float)
+
+              private val n = if (lang == "ru") 33 else 26
+              private val freq = HashMap<String, Float>()
+              private val prefix = HashMap<String, Float>()   // префикс -> суммарная частота слов на него
+              private val base = HashSet<String>()
+              private val user = HashMap<String, Int>()
+              private val words = ArrayList<String>()
+              private val sp = ctx.getSharedPreferences("lex_$lang", Context.MODE_PRIVATE)
+              private var dirty = false
+
+              init {
+                  val list = ctx.assets.open("words_$lang.txt").bufferedReader().use { it.readText() }
+                      .split(Regex("\\s+")).filter { it.isNotEmpty() }
+                  list.forEachIndexed { i, w -> val t = w.lowercase(); base.add(t); add(t, 1000f / (i + 5)) }
+                  for (line in (sp.getString("u", "") ?: "").lines()) {
+                      val p = line.split('\t')
+                      val c = p.getOrNull(1)?.toIntOrNull() ?: continue
+                      user[p[0]] = c
+                      add(p[0], c * USER_W)
+                  }
+              }
+
+              private fun add(w: String, f: Float) {
+                  val old = freq[w]
+                  if (old == null) words.add(w)
+                  freq[w] = (old ?: 0f) + f
+                  for (i in 0..w.length) { val p = w.substring(0, i); prefix[p] = (prefix[p] ?: 0f) + f }
+              }
+
+              fun isKnown(w: String) = base.contains(w) || (user[w] ?: 0) >= 2
+
+              fun learn(w: String) {
+                  if (w.length < 2) return
+                  user[w] = (user[w] ?: 0) + 1
+                  add(w, USER_W); dirty = true
+              }
+
+              /** Пользователь отменил автоисправление — слово считается знакомым. */
+              fun keep(w: String) { user[w] = maxOf(user[w] ?: 0, 2); add(w, USER_W); dirty = true }
+
+              fun save() {
+                  if (!dirty) return
+                  sp.edit().putString("u", user.entries.joinToString("\n") { it.key + "\t" + it.value }).apply()
+                  dirty = false
+              }
+
+              /** P(следующая буква = c | уже набранное начало слова). */
+              fun nextProb(p: String, c: Char): Float {
+                  val total = prefix[p] ?: return 1f / n
+                  return 0.9f * (prefix[p + c] ?: 0f) / total + 0.1f / n
+              }
+
+              /** P(слово закончилось, т.е. дальше пробел | начало слова). */
+              fun spaceProb(p: String): Float {
+                  if (p.isEmpty()) return 0.02f
+                  val total = prefix[p] ?: return 0.15f
+                  return 0.9f * (freq[p] ?: 0f) / total + 0.03f
+              }
+
+              // Стоимость исправления: соседняя клавиша дешевле далёкой, перестановка букв — дёшево
+              private fun cost(a: String, b: String): Float {
+                  val x = a.length; val y = b.length
+                  val d = Array(x + 1) { FloatArray(y + 1) }
+                  for (i in 0..x) d[i][0] = i * 1.2f
+                  for (j in 0..y) d[0][j] = j * 1.2f
+                  for (i in 1..x) for (j in 1..y) {
+                      val s = if (a[i - 1] == b[j - 1]) 0f else if (Layouts.adjacent(a[i - 1], b[j - 1])) 0.6f else 1.5f
+                      var v = min(d[i - 1][j - 1] + s, min(d[i - 1][j] + 1.2f, d[i][j - 1] + 1.2f))
+                      if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) v = min(v, d[i - 2][j - 2] + 0.7f)
+                      d[i][j] = v
+                  }
+                  return d[x][y]
+              }
+
+              private fun ranked(t: String): List<Cand> {
+                  val res = ArrayList<Cand>()
+                  for (w in words) {
+                      if (w == t || abs(w.length - t.length) > 2) continue
+                      val c = cost(t, w)
+                      if (c <= 1.9f) res.add(Cand(w, c, c * 2f - 0.5f * ln((freq[w] ?: 1f) + 1f)))
+                  }
+                  res.sortBy { it.score }
+                  return res
+              }
+
+              private fun matchCase(typed: String, w: String): String = when {
+                  typed.length > 1 && typed.all { it.isUpperCase() } -> w.uppercase()
+                  typed.isNotEmpty() && typed[0].isUpperCase() -> w.replaceFirstChar { it.uppercase() }
+                  else -> w
+              }
+
+              /** Слово для автоисправления или null, если слово править не нужно. */
+              fun autoCorrect(typed: String): String? {
+                  val t = typed.lowercase()
+                  if (t.length < 3 || isKnown(t) || t.any { !it.isLetter() }) return null
+                  val best = ranked(t).firstOrNull { it.cost <= 1.3f } ?: return null
+                  return matchCase(typed, best.w)
+              }
+
+              /** [главное, второе, третье]; главное подставится по пробелу. */
+              fun suggest(typed: String, correct: Boolean): List<String> {
+                  val t = typed.lowercase()
+                  val auto = if (correct) autoCorrect(typed) else null
+                  val res = ArrayList<String>()
+                  res.add(auto ?: typed)
+                  val pool = ArrayList<String>()
+                  if (auto != null) pool.add(typed)
+                  words.filter { it.startsWith(t) && it != t }.sortedByDescending { freq[it] ?: 0f }.take(3)
+                      .forEach { pool.add(matchCase(typed, it)) }
+                  if (!isKnown(t)) ranked(t).take(2).forEach { pool.add(matchCase(typed, it.w)) }
+                  for (p in pool) if (res.size < 3 && p !in res) res.add(p)
+                  return res
+              }
+
+              companion object { const val USER_W = 6f }
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/MainActivity.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/MainActivity.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import android.app.Activity
+          import android.content.Context
+          import android.content.Intent
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.view.inputmethod.InputMethodManager
+          import android.widget.Button
+          import android.widget.EditText
+          import android.widget.LinearLayout
+          import android.widget.ScrollView
+          import android.widget.Switch
+          import android.widget.TextView
+
+          class MainActivity : Activity() {
+              override fun onCreate(b: Bundle?) {
+                  super.onCreate(b)
+                  val p = Palette.load(this)
+                  val d = resources.displayMetrics.density
+                  val st = getSharedPreferences("settings", Context.MODE_PRIVATE)
+                  val col = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setPadding((22 * d).toInt(), (40 * d).toInt(), (22 * d).toInt(), (22 * d).toInt())
+                      setBackgroundColor(p.bg)
+                  }
+                  fun tv(t: String, size: Float, bold: Boolean = false) = TextView(this).apply {
+                      text = t; textSize = size; setTextColor(p.text)
+                      if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+                      setPadding(0, (8 * d).toInt(), 0, (8 * d).toInt())
+                  }
+                  fun btn(t: String, f: () -> Unit) = Button(this).apply { text = t; setOnClickListener { f() } }
+                  fun sw(t: String, key: String) = Switch(this).apply {
+                      text = t; textSize = 16f; setTextColor(p.text)
+                      isChecked = st.getBoolean(key, true)
+                      setPadding(0, (10 * d).toInt(), 0, (10 * d).toInt())
+                      setOnCheckedChangeListener { _, c -> st.edit().putBoolean(key, c).apply() }
+                  }
+                  col.addView(tv("YouKey", 30f, true))
+                  col.addView(tv("Клавиатура в стиле Material You с умными зонами нажатия, как на iPhone.", 16f))
+                  col.addView(tv("1. Включите клавиатуру в системных настройках\n2. Выберите её для набора текста", 15f))
+                  col.addView(btn("1. Включить YouKey") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) })
+                  col.addView(btn("2. Выбрать YouKey") {
+                      (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
+                  })
+                  col.addView(sw("Умные зоны нажатия", "smart"))
+                  col.addView(sw("Автоисправление", "ac"))
+                  col.addView(tv("Проверка:", 14f))
+                  col.addView(EditText(this).apply { hint = "Печатайте здесь"; setTextColor(p.text); setHintTextColor(p.dim) })
+                  setContentView(ScrollView(this).apply { setBackgroundColor(p.bg); addView(col) })
+              }
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/Palette.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/Palette.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import android.R.color as sys
+          import android.content.Context
+          import android.content.res.Configuration
+          import android.os.Build
+
+          /** Цвета Material You: на Android 12+ берутся из системной палитры (обои), ниже — запасная. */
+          class Palette(
+              val bg: Int, val key: Int, val keyDown: Int, val fn: Int,
+              val accent: Int, val onAccent: Int, val text: Int, val dim: Int
+          ) {
+              companion object {
+                  fun load(ctx: Context): Palette {
+                      val dark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                          Configuration.UI_MODE_NIGHT_YES
+                      if (Build.VERSION.SDK_INT >= 31) {
+                          val c = { id: Int -> ctx.getColor(id) }
+                          return if (dark) Palette(
+                              c(sys.system_neutral1_900), c(sys.system_neutral1_800), c(sys.system_accent1_600),
+                              c(sys.system_accent2_700), c(sys.system_accent1_200), c(sys.system_accent1_800),
+                              c(sys.system_neutral1_100), c(sys.system_neutral1_400)
+                          ) else Palette(
+                              c(sys.system_neutral1_50), c(sys.system_neutral1_10), c(sys.system_accent1_200),
+                              c(sys.system_accent2_100), c(sys.system_accent1_600), c(sys.system_accent1_0),
+                              c(sys.system_neutral1_900), c(sys.system_neutral1_500)
+                          )
+                      }
+                      return if (dark) Palette(
+                          0xFF211F26.toInt(), 0xFF2B2930.toInt(), 0xFF4A4458.toInt(), 0xFF36343B.toInt(),
+                          0xFFD0BCFF.toInt(), 0xFF381E72.toInt(), 0xFFE6E1E5.toInt(), 0xFF938F99.toInt()
+                      ) else Palette(
+                          0xFFF3EDF7.toInt(), 0xFFFFFBFE.toInt(), 0xFFD0BCFF.toInt(), 0xFFE7E0EC.toInt(),
+                          0xFF6750A4.toInt(), 0xFFFFFFFF.toInt(), 0xFF1C1B1F.toInt(), 0xFF79747E.toInt()
+                      )
+                  }
+              }
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/res/drawable/ic_key.xml')"
+          cat > 'app/src/main/res/drawable/ic_key.xml' <<'END_OF_YOUKEY_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#6750A4" android:pathData="M0,0h108v108h-108z" />
+              <path android:fillColor="#FFFFFF" android:pathData="M24,36h60a6,6 0 0 1 6,6v26a6,6 0 0 1 -6,6h-60a6,6 0 0 1 -6,-6v-26a6,6 0 0 1 6,-6z" />
+              <path android:fillColor="#6750A4" android:pathData="M28,44h8v8h-8z M40,44h8v8h-8z M52,44h8v8h-8z M64,44h8v8h-8z M76,44h4v8h-4z M28,56h52v8h-52z" />
+          </vector>
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/res/xml/method.xml')"
+          cat > 'app/src/main/res/xml/method.xml' <<'END_OF_YOUKEY_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <input-method xmlns:android="http://schemas.android.com/apk/res/android"
+              android:settingsActivity="com.youkey.keyboard.MainActivity" />
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'build.gradle')"
+          cat > 'build.gradle' <<'END_OF_YOUKEY_FILE'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'gradle.properties')"
+          cat > 'gradle.properties' <<'END_OF_YOUKEY_FILE'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=true
+          kotlin.code.style=official
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'settings.gradle')"
+          cat > 'settings.gradle' <<'END_OF_YOUKEY_FILE'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "YouKey"
+          include(":app")
+          END_OF_YOUKEY_FILE
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+          build-root-directory: YouKey
+      - run: gradle assembleDebug --no-daemon
+        working-directory: YouKey
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YouKey-debug-apk
+          path: YouKey/app/build/outputs/apk/debug/app-debug.apk
