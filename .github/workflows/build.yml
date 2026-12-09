@@ -36,6 +36,7 @@ jobs:
           cat > 'app/src/main/AndroidManifest.xml' <<'END_OF_YOUKEY_FILE'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.VIBRATE" />
               <application
                   android:allowBackup="true"
                   android:icon="@drawable/ic_key"
@@ -564,6 +565,106 @@ jobs:
           zy _:35 m:24 g:19
           zz l:33 i:20 a:14 _:14 e:12 y:9
           END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/assets/phrases_en.txt')"
+          cat > 'app/src/main/assets/phrases_en.txt' <<'END_OF_YOUKEY_FILE'
+          how are you
+          thank you very much
+          thanks a lot
+          good morning
+          good night
+          good evening
+          see you later
+          see you soon
+          see you tomorrow
+          i love you
+          i miss you
+          i am going to
+          i want to
+          i need to
+          i think so
+          i don't know
+          i don't think
+          what are you doing
+          what do you mean
+          what is your name
+          where are you
+          where is the
+          how much is
+          do you want to
+          do you have
+          can you help me
+          can i have
+          let me know
+          talk to you later
+          have a nice day
+          happy birthday
+          merry christmas
+          happy new year
+          right now
+          as soon as possible
+          of course
+          no problem
+          i am sorry
+          thank you so much
+          please call me
+          call me back
+          on my way
+          i will be there
+          i'm going to
+          it is a
+          this is a
+          there is a
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/assets/phrases_ru.txt')"
+          cat > 'app/src/main/assets/phrases_ru.txt' <<'END_OF_YOUKEY_FILE'
+          как дела
+          что делаешь
+          где ты
+          спасибо большое
+          большое спасибо
+          спасибо за
+          добрый день
+          доброе утро
+          добрый вечер
+          спокойной ночи
+          с днем рождения
+          с новым годом
+          я тебя люблю
+          я скучаю по тебе
+          я хочу
+          я не знаю
+          я думаю что
+          мне нужно
+          тебе нужно
+          как ты
+          что случилось
+          что нового
+          все хорошо
+          все нормально
+          до встречи
+          до свидания
+          увидимся завтра
+          напиши мне
+          позвони мне
+          я буду
+          я уже
+          я скоро
+          сейчас приду
+          давай встретимся
+          не могу говорить
+          перезвоню позже
+          очень хорошо
+          очень красиво
+          очень вкусно
+          в этом году
+          на самом деле
+          потому что
+          для того чтобы
+          если честно
+          можно я
+          ты где
+          что ты
+          END_OF_YOUKEY_FILE
           mkdir -p "$(dirname 'app/src/main/assets/words_en.txt')"
           cat > 'app/src/main/assets/words_en.txt' <<'END_OF_YOUKEY_FILE'
           the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been has had did does made said am
@@ -609,7 +710,18 @@ jobs:
               val strength get() = p.getInt("strength", 60)   // сила умных зон, %
               val smart get() = p.getBoolean("smart", true)
               val ac get() = p.getBoolean("ac", true)
-              val haptic get() = p.getBoolean("haptic", true)
+              val vib get() = p.getInt("vib", 40)             // сила вибрации, 0 = выкл
+              val sound get() = p.getBoolean("sound", false)
+              val autoCap get() = p.getBoolean("autoCap", true)
+              val numRow get() = p.getBoolean("numRow", false)
+              val bubble get() = p.getBoolean("bubble", true)
+              val outline get() = p.getBoolean("outline", false)
+              val refract get() = p.getBoolean("refract", true)
+              val letterSp get() = p.getInt("letterSp", 24)
+              val hue get() = p.getInt("hue", 265)
+              val dim get() = p.getInt("dim", 35)             // затемнение фонового фото, %
+              val bgImg get() = p.getBoolean("bgImg", false)
+              val bgv get() = p.getLong("bgv", 0L)
               val clip get() = p.getBoolean("clip", true)
           }
           END_OF_YOUKEY_FILE
@@ -687,12 +799,18 @@ jobs:
               private val lexes = HashMap<String, Lexicon>()
               private var lang = "en"
               private val composing = StringBuilder()          // слово, которое сейчас набирается
+              private val alts = ArrayList<Alt?>()             // по одному на каждую набранную букву (точки касаний)
               private var lastCorr: Pair<String, String>? = null  // (как набрал, на что исправили)
               private var lastTail = ""
               private var lastSpace = 0L
               private var plain = false                        // пароль/почта/адрес/цифры: без подсказок и обучения
 
               private fun lex() = lexes.getOrPut(lang) { Lexicon(this, lang) }
+
+              private fun clearComposing() { composing.setLength(0); alts.clear() }
+
+              private fun currentAlts(): List<Alt>? =
+                  if (alts.size == composing.length && alts.none { it == null }) alts.filterNotNull() else null
 
               override fun onCreate() {
                   super.onCreate()
@@ -734,8 +852,9 @@ jobs:
 
               override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
                   super.onStartInputView(info, restarting)
-                  composing.setLength(0)
+                  clearComposing()
                   lastCorr = null
+                  lex().prev = ""
                   val t = info?.inputType ?: 0
                   val cls = t and InputType.TYPE_MASK_CLASS
                   val v = t and InputType.TYPE_MASK_VARIATION
@@ -755,7 +874,7 @@ jobs:
               override fun onFinishInput() {
                   super.onFinishInput()
                   currentInputConnection?.finishComposingText()
-                  composing.setLength(0)
+                  clearComposing()
                   lexes.values.forEach { it.save() }
                   if (::kv.isInitialized) kv.saveOffsets()
               }
@@ -767,7 +886,7 @@ jobs:
                   if (!::kv.isInitialized) return
                   // Курсор ушёл из набираемого слова — слово закончено
                   if (composing.isNotEmpty() && (candidatesStart == -1 || newSelStart != candidatesEnd)) {
-                      composing.setLength(0)
+                      clearComposing()
                       currentInputConnection?.finishComposingText()
                       refreshSuggest()
                   }
@@ -787,18 +906,20 @@ jobs:
                           kv.lexicon = lex()
                           refreshSuggest()
                       }
-                      Layouts.ENTER -> { commitWord(ic, true); lastCorr = null; enter(ic) }
+                      Layouts.ENTER -> { commitWord(ic, true); lastCorr = null; lex().prev = ""; enter(ic) }
                       Layouts.SPACE -> space(ic)
                       else -> {
                           val ch = code.toChar()
                           if (!plain && (ch.isLetter() || (ch == '\'' && composing.isNotEmpty() && lang == "en"))) {
                               lastCorr = null
                               composing.append(ch)
+                              alts.add(if (ch.isLetter() && kv.altChars.isNotEmpty()) Alt(kv.altChars, kv.altP) else null)
                               ic.setComposingText(composing.toString(), 1)
                               refreshSuggest()
                           } else {
                               commitWord(ic, true)
                               if (lastCorr != null) lastTail = ch.toString()
+                              if (ch == '.' || ch == '!' || ch == '?') lex().prev = ""
                               ic.commitText(ch.toString(), 1)
                           }
                       }
@@ -824,6 +945,7 @@ jobs:
               private fun del(ic: InputConnection) {
                   if (composing.isNotEmpty()) {
                       composing.setLength(composing.length - 1)
+                      if (alts.isNotEmpty()) alts.removeAt(alts.size - 1)
                       if (composing.isEmpty()) ic.commitText("", 1) else ic.setComposingText(composing.toString(), 1)
                       refreshSuggest()
                       return
@@ -834,6 +956,7 @@ jobs:
                       val want = lc.second + lastTail
                       if (ic.getTextBeforeCursor(want.length, 0)?.toString() == want) {
                           ic.deleteSurroundingText(want.length, 0)
+                          clearComposing()
                           composing.append(lc.first)
                           ic.setComposingText(composing.toString(), 1)
                           lex().keep(lc.first.lowercase())
@@ -859,6 +982,7 @@ jobs:
                       if (!plain && now - lastSpace < 450 && before.length == 2 && before[1] == ' ' && before[0].isLetterOrDigit()) {
                           ic.deleteSurroundingText(1, 0)
                           ic.commitText(". ", 1)
+                          lex().prev = ""
                       } else ic.commitText(" ", 1)
                   }
                   lastSpace = now
@@ -878,20 +1002,25 @@ jobs:
                   val typed = composing.toString()
                   var out = typed
                   if (allowCorrect && !plain && st.getBoolean("ac", true)) {
-                      lex().autoCorrect(typed)?.let { out = it; lastCorr = typed to it }
+                      lex().autoCorrect(typed, currentAlts())?.let { out = it; lastCorr = typed to it }
+                  }
+                  // английское «i» → «I» (вместе с остальной автозаглавной буквой)
+                  if (lang == "en" && st.getBoolean("autoCap", true) && lastCorr == null) {
+                      if (out == "i") out = "I" else if (out.startsWith("i'")) out = "I" + out.substring(1)
                   }
                   ic.commitText(out, 1)
-                  if (!plain) lex().learn(out.lowercase())
-                  composing.setLength(0)
+                  if (!plain) { lex().learn(out.lowercase()); lex().noteWord(out.lowercase()) }
+                  clearComposing()
                   refreshSuggest()
               }
 
               override fun onSuggestion(text: String) {
                   val ic = currentInputConnection ?: return
                   ic.commitText("$text ", 1)
-                  composing.setLength(0)
+                  clearComposing()
                   lastCorr = null
                   lex().learn(text.lowercase())
+                  lex().noteWord(text.lowercase())
                   refreshSuggest()
                   refreshCaps()
               }
@@ -899,12 +1028,13 @@ jobs:
               private fun refreshSuggest() {
                   kv.prefix = composing.toString().lowercase()
                   if (plain || composing.isEmpty()) { kv.setSuggestions(null, null, null); return }
-                  val s = lex().suggest(composing.toString(), st.getBoolean("ac", true))
+                  val s = lex().suggest(composing.toString(), st.getBoolean("ac", true), currentAlts())
                   kv.setSuggestions(s.getOrNull(1), s.getOrNull(0), s.getOrNull(2))
               }
 
-              // Автозаглавная буква в начале предложения
+              // Автозаглавная буква в начале предложения (можно отключить в настройках)
               private fun refreshCaps() {
+                  if (!st.getBoolean("autoCap", true)) return
                   val info = currentInputEditorInfo ?: return
                   if (kv.shift == 0 && info.inputType != 0) {
                       val m = currentInputConnection?.getCursorCapsMode(info.inputType) ?: 0
@@ -918,6 +1048,8 @@ jobs:
           package com.youkey.keyboard
 
           import android.content.Context
+          import android.graphics.Bitmap
+          import android.graphics.BitmapFactory
           import android.graphics.Canvas
           import android.graphics.Color
           import android.graphics.LinearGradient
@@ -925,30 +1057,35 @@ jobs:
           import android.graphics.Paint
           import android.graphics.Path
           import android.graphics.RadialGradient
+          import android.graphics.Rect
           import android.graphics.RectF
           import android.graphics.Shader
           import android.graphics.Typeface
+          import android.media.AudioManager
           import android.os.Handler
           import android.os.Looper
           import android.os.SystemClock
+          import android.os.VibrationEffect
+          import android.os.Vibrator
           import android.text.StaticLayout
           import android.text.TextPaint
           import android.text.TextUtils
-          import android.view.HapticFeedbackConstants
           import android.view.MotionEvent
           import android.view.View
+          import java.io.File
           import kotlin.math.abs
           import kotlin.math.cos
+          import kotlin.math.exp
           import kotlin.math.ln
           import kotlin.math.max
           import kotlin.math.min
           import kotlin.math.sin
 
           /**
-           * Вся клавиатура рисуется здесь: полоса (подсказки или панель значков), 4 ряда клавиш, панель буфера обмена.
+           * Вся клавиатура рисуется здесь: полоса (подсказки или панель значков), ряды клавиш, панель буфера обмена.
            *
            * resolve() — «умные зоны нажатия»: касание превращается в клавишу по вероятности =
-           * (близость касания к клавише) × (вероятность этой буквы после уже набранного).
+           * (близость касания к клавише) × (вероятность этой буквы после уже набранного и предыдущего слова).
            * Центр каждой клавиши — «якорь»: туда попадаешь всегда именно в ту букву, на которую нажал.
            */
           class KeyboardView(ctx: Context) : View(ctx) {
@@ -971,7 +1108,7 @@ jobs:
                   val cy get() = (top + bottom) / 2
               }
 
-              private class P(var key: K?, val strip: Boolean)
+              private class P(var key: K?, val strip: Boolean, var x: Float, var y: Float)
 
               var listener: Listener? = null
               var pal: Palette = Palette.load(ctx)
@@ -982,6 +1119,8 @@ jobs:
               var shift = 0                       // 0 выкл, 1 одна заглавная, 2 caps lock
                   set(v) { field = v; invalidate() }
               var clips: ClipStore? = null
+              var altChars = ""                   // что вероятно имелось в виду при последнем нажатии буквы
+              var altP = FloatArray(0)
 
               private val d = resources.displayMetrics.density
               private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -992,7 +1131,16 @@ jobs:
               private var gap = 3 * d
               private var round = 0.7f
               private var glass = false
-              private var haptic = true
+              private var vib = 40
+              private var sound = false
+              private var bubbleOn = true
+              private var numRow = false
+              private var letterSp = 24
+              private var outline = false
+              private var refract = true
+              private var dimA = 90
+              private var photo: Bitmap? = null
+              private var photoV = -1L
               private var lamBase = 0.66f
               private var floorP = 0.044f
               private var anchor = 0.27f
@@ -1018,17 +1166,25 @@ jobs:
               private val tp = TextPaint(Paint.ANTI_ALIAS_FLAG)
               private val path = Path()
               private val mtx = Matrix()
+              private val srcR = Rect()
+              private val dstR = RectF()
               private val handler = Handler(Looper.getMainLooper())
+              private val vibrator: Vibrator? = ctx.getSystemService(Vibrator::class.java)
+              private val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
               private val repeat = object : Runnable {
                   override fun run() { listener?.onKey(Layouts.DEL); handler.postDelayed(this, 55) }
               }
               private var fillSh: LinearGradient? = null
               private var rimSh: LinearGradient? = null
               private var hiSh: LinearGradient? = null
+              private var glowSh: LinearGradient? = null
+              private var fringeA = 0
+              private var fringeB = 0
               private var blobs: List<RadialGradient> = emptyList()
 
               init {
                   paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                  paint.isFilterBitmap = true
                   tp.typeface = paint.typeface
                   offX = prefs.getFloat("ox", 0f)
                   offY = prefs.getFloat("oy", 0f)
@@ -1036,12 +1192,14 @@ jobs:
               }
 
               fun setLanguage(l: String) { lang = l; rebuild() }
-              fun setSymbols(b: Boolean) { symbols = b; rebuild() }
+              fun setSymbols(b: Boolean) { symbols = b; requestLayout(); rebuild() }
               fun setSuggestions(l: String?, m: String?, r: String?) { sugg[0] = l; sugg[1] = m; sugg[2] = r; invalidate() }
               fun saveOffsets() { prefs.edit().putFloat("ox", offX).putFloat("oy", offY).apply() }
               fun closePanel() { panel = false; invalidate() }
 
-              /** Перечитывает настройки: размеры, тема, стекло, сила умных зон. */
+              private fun nRows() = if (numRow && !symbols) 5 else 4
+
+              /** Перечитывает настройки: размеры, тема, стекло, фон, сила умных зон. */
               fun applySettings() {
                   cfg = Cfg(prefs)
                   rowH = cfg.keyH * d
@@ -1050,12 +1208,25 @@ jobs:
                   round = cfg.round / 100f
                   glass = cfg.glass
                   smart = cfg.smart
-                  haptic = cfg.haptic
+                  vib = cfg.vib
+                  sound = cfg.sound
+                  bubbleOn = cfg.bubble
+                  numRow = cfg.numRow
+                  letterSp = cfg.letterSp
+                  outline = cfg.outline
+                  refract = cfg.refract
+                  dimA = (cfg.dim * 2.55f).toInt()
                   val s = cfg.strength / 100f
                   lamBase = 0.3f + 0.6f * s
                   floorP = 0.08f - 0.06f * s
                   anchor = 0.34f - 0.12f * s
                   pal = Palette.load(context)
+                  if (cfg.bgImg) {
+                      if (photo == null || photoV != cfg.bgv) {
+                          photo = try { BitmapFactory.decodeFile(File(context.filesDir, "bg.jpg").path) } catch (e: Exception) { null }
+                          photoV = cfg.bgv
+                      }
+                  } else { photo = null; photoV = -1L }
                   if (!cfg.clip) panel = false
                   buildGlass()
                   requestLayout()
@@ -1080,14 +1251,27 @@ jobs:
                   (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).toInt()
               )
 
+              private fun buzz() {
+                  if (vib > 0) {
+                      val v = vibrator
+                      if (v != null && v.hasVibrator()) {
+                          v.vibrate(VibrationEffect.createOneShot((6 + vib / 8).toLong(), (vib * 2.55f).toInt().coerceIn(1, 255)))
+                      }
+                  }
+                  if (sound) audio.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, 0.6f)
+              }
+
               private fun buildGlass() {
                   val kh = rowH - gap
                   if (kh <= 0f) return
                   val lvl = cfg.glassLvl / 100f
                   fun w(a: Float) = Color.argb((a * 255).toInt().coerceIn(0, 255), 255, 255, 255)
                   fillSh = LinearGradient(0f, 0f, 0f, kh, w(0.14f + 0.40f * lvl), w(0.05f + 0.20f * lvl), Shader.TileMode.CLAMP)
-                  rimSh = LinearGradient(0f, 0f, 0f, kh, intArrayOf(w(0.90f), w(0.15f), w(0.45f)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
-                  hiSh = LinearGradient(0f, 0f, 0f, kh * 0.5f, w(0.35f), w(0f), Shader.TileMode.CLAMP)
+                  rimSh = LinearGradient(0f, 0f, 0f, kh, intArrayOf(w(0.90f), w(0.15f), w(0.50f)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+                  hiSh = LinearGradient(0f, 0f, 0f, kh * 0.5f, w(0.34f), w(0f), Shader.TileMode.CLAMP)
+                  glowSh = LinearGradient(0f, kh * 0.55f, 0f, kh, w(0f), w(0.24f), Shader.TileMode.CLAMP)
+                  fringeA = hueShift(pal.accent, 50f, 95)
+                  fringeB = hueShift(pal.accent, -50f, 95)
                   if (width > 0 && height > 0) {
                       val a = if (isDark()) 150 else 95
                       val ww = width.toFloat()
@@ -1101,7 +1285,7 @@ jobs:
               }
 
               override fun onMeasure(w: Int, h: Int) {
-                  setMeasuredDimension(MeasureSpec.getSize(w), (stripH + 4 * rowH + 2 * pad).toInt())
+                  setMeasuredDimension(MeasureSpec.getSize(w), (stripH + nRows() * rowH + 2 * pad).toInt())
               }
 
               override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { buildGlass(); rebuild() }
@@ -1110,9 +1294,10 @@ jobs:
               private fun rebuild() {
                   keys.clear()
                   if (width == 0) return
-                  val rows = Layouts.rows(lang, symbols)
+                  val rows = Layouts.rows(lang, symbols, numRow)
                   val usable = width - 2 * pad
-                  unit = usable / rows[0].fold(0f) { a, s -> a + s.w }
+                  val letterRow = if (rows.size == 5) rows[1] else rows[0]
+                  unit = usable / letterRow.fold(0f) { a, s -> a + s.w }
                   rows.forEachIndexed { r, row ->
                       val tot = row.fold(0f) { a, s -> a + s.w }
                       var x = pad
@@ -1134,7 +1319,7 @@ jobs:
 
               private fun physical(x: Float, y: Float): K? {
                   if (keys.isEmpty()) return null
-                  val r = ((y - stripH - pad) / rowH).toInt().coerceIn(0, 3)
+                  val r = ((y - stripH - pad) / rowH).toInt().coerceIn(0, nRows() - 1)
                   var best: K? = null
                   var bd = Float.MAX_VALUE
                   for (k in keys) if (k.row == r) {
@@ -1170,6 +1355,29 @@ jobs:
                   return best
               }
 
+              // Какие буквы вероятно имелись в виду по одной лишь точке касания (без словаря). Нужно для автоисправления.
+              private fun computeAlts(x: Float, y: Float, chosen: K) {
+                  val ax = x - offX
+                  val ay = y - offY
+                  val list = ArrayList<Pair<K, Float>>()
+                  for (k in keys) {
+                      if (!k.isLetter) continue
+                      val dx = dxEff(k, ax) / (0.32f * unit)
+                      val dy = abs(ay - k.cy) / (0.38f * rowH)
+                      if (dx > 3f || dy > 3f) continue
+                      list.add(Pair(k, exp(-0.5f * (dx * dx + dy * dy))))
+                  }
+                  list.sortByDescending { it.second }
+                  val top = list.take(3).toMutableList()
+                  if (top.none { it.first === chosen }) {
+                      if (top.size == 3) top.removeAt(2)
+                      top.add(Pair(chosen, 0.3f))
+                  }
+                  val sum = top.fold(0f) { a, q -> a + q.second }
+                  altChars = String(CharArray(top.size) { top[it].first.label[0] })
+                  altP = FloatArray(top.size) { top[it].second / sum }
+              }
+
               // ───────── касания ─────────
 
               override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -1190,10 +1398,10 @@ jobs:
               }
 
               private fun down(id: Int, x: Float, y: Float) {
-                  if (y < stripH) { ptrs[id] = P(null, true); invalidate(); return }
+                  if (y < stripH) { ptrs[id] = P(null, true, x, y); invalidate(); return }
                   val k = resolve(x, y)
-                  ptrs[id] = P(k, false)
-                  if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                  ptrs[id] = P(k, false, x, y)
+                  buzz()
                   if (k?.code == Layouts.DEL) {
                       listener?.onKey(Layouts.DEL)
                       handler.postDelayed(repeat, 380)
@@ -1203,9 +1411,11 @@ jobs:
 
               private fun move(id: Int, x: Float, y: Float) {
                   val p = ptrs[id] ?: return
+                  p.x = x; p.y = y
                   if (p.strip || p.key?.code == Layouts.DEL) return
                   val k = resolve(x, y)
-                  if (k !== p.key) { p.key = k; invalidate() }
+                  if (k !== p.key) { p.key = k }
+                  invalidate()
               }
 
               private fun toolbar() = sugg[0] == null && sugg[1] == null && sugg[2] == null
@@ -1234,6 +1444,7 @@ jobs:
                       offX = (offX + 0.02f * ((x - k.cx) - offX)).coerceIn(-0.2f * unit, 0.2f * unit)
                       offY = (offY + 0.02f * ((y - k.cy) - offY)).coerceIn(-0.2f * rowH, 0.2f * rowH)
                   }
+                  if (k.isLetter) computeAlts(x, y, k) else { altChars = ""; altP = FloatArray(0) }
                   press(k)
                   invalidate()
               }
@@ -1246,8 +1457,8 @@ jobs:
                           shift = when { shift == 2 -> 0; shift == 1 && dbl -> 2; shift == 1 -> 0; else -> 1 }
                           lastShiftTap = now
                       }
-                      Layouts.SYM -> { symbols = true; rebuild() }
-                      Layouts.ABC -> { symbols = false; rebuild() }
+                      Layouts.SYM -> { symbols = true; requestLayout(); rebuild() }
+                      Layouts.ABC -> { symbols = false; requestLayout(); rebuild() }
                       Layouts.LANG, Layouts.ENTER, Layouts.SPACE -> listener?.onKey(k.code)
                       else -> {
                           val s = if (shift != 0 && k.isLetter) k.label.uppercase() else k.label
@@ -1309,7 +1520,7 @@ jobs:
               private fun drawPanel(c: Canvas) {
                   val list = clips?.sorted() ?: emptyList()
                   if (list.isEmpty()) {
-                      paint.color = pal.dim
+                      paint.color = stripDim()
                       txt(c, "Скопируйте текст — он появится здесь", width / 2f, height / 2f + stripH / 2, 15 * d, width - 40 * d)
                       return
                   }
@@ -1317,7 +1528,7 @@ jobs:
                   c.clipRect(0f, bodyTop, width.toFloat(), height.toFloat())
                   val rc = RectF()
                   tp.textSize = 14 * d
-                  tp.color = pal.text
+                  tp.color = if (glass && photo != null) Color.WHITE else pal.text
                   list.forEachIndexed { i, item ->
                       cardRect(i, rc)
                       if (rc.bottom < bodyTop || rc.top > height) return@forEachIndexed
@@ -1335,12 +1546,10 @@ jobs:
                       val sl = StaticLayout.Builder.obtain(item.text, 0, item.text.length, tp, tw)
                           .setMaxLines(3).setEllipsize(TextUtils.TruncateAt.END).build()
                       c.save(); c.translate(rc.left + 10 * d, rc.top + 8 * d); sl.draw(c); c.restore()
-                      // закрепить
                       paint.color = if (item.pinned) pal.accent else pal.dim
                       paint.style = if (item.pinned) Paint.Style.FILL else Paint.Style.STROKE
                       paint.strokeWidth = 1.6f * d
                       c.drawCircle(rc.right - 16 * d, rc.top + 16 * d, 5 * d, paint)
-                      // удалить
                       paint.style = Paint.Style.STROKE; paint.color = pal.dim; paint.strokeCap = Paint.Cap.ROUND
                       val ex = rc.right - 16 * d
                       val ey = rc.bottom - 16 * d
@@ -1353,12 +1562,41 @@ jobs:
 
               // ───────── рисование ─────────
 
-              private fun drawBackdrop(c: Canvas) {
-                  c.drawColor(pal.bg)
-                  if (!glass) return
+              private fun stripInk() = if (photo != null) Color.WHITE else pal.text
+              private fun stripDim() = if (photo != null) withAlpha(Color.WHITE, 175) else pal.dim
+
+              private fun drawPhoto(c: Canvas, b: Bitmap) {
+                  val vw = width.toFloat()
+                  val vh = height.toFloat()
+                  val s = max(vw / b.width, vh / b.height)
+                  val sw = vw / s
+                  val sh = vh / s
+                  val sx = (b.width - sw) / 2f
+                  val sy = (b.height - sh) / 2f
+                  srcR.set(sx.toInt(), sy.toInt(), (sx + sw).toInt(), (sy + sh).toInt())
+                  dstR.set(0f, 0f, vw, vh)
+                  paint.shader = null
                   paint.style = Paint.Style.FILL
+                  paint.alpha = 255
+                  c.drawBitmap(b, srcR, dstR, paint)
+              }
+
+              private fun drawBlobs(c: Canvas, a: Float) {
+                  paint.style = Paint.Style.FILL
+                  paint.alpha = (a * 255).toInt()
                   for (b in blobs) { paint.shader = b; c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint) }
                   paint.shader = null
+                  paint.alpha = 255
+              }
+
+              private fun drawBackdrop(c: Canvas) {
+                  c.drawColor(pal.bg)
+                  val ph = photo
+                  if (ph != null) {
+                      drawPhoto(c, ph)
+                      c.drawColor(Color.argb(dimA, 0, 0, 0))
+                      if (glass) drawBlobs(c, 0.30f)
+                  } else if (glass) drawBlobs(c, 1f)
               }
 
               override fun onDraw(c: Canvas) {
@@ -1372,7 +1610,7 @@ jobs:
                   drawStrip(c)
                   if (panel) drawPanel(c) else {
                       for (k in keys) drawKey(c, k)
-                      for (p in ptrs.values) { val k = p.key; if (k != null && k.isLetter) drawBubble(c, k) }
+                      if (bubbleOn) for (p in ptrs.values) { val k = p.key; if (k != null && k.isLetter) drawBubble(c, k) }
                   }
                   if (anim) postInvalidateOnAnimation()
               }
@@ -1438,8 +1676,8 @@ jobs:
               private fun drawStrip(c: Canvas) {
                   val w = width / 3f
                   if (panel) {
-                      toolIcon(c, 3, 28 * d, stripH / 2, pal.text, false)
-                      paint.color = pal.text
+                      toolIcon(c, 3, 28 * d, stripH / 2, stripInk(), false)
+                      paint.color = stripInk()
                       txt(c, "Буфер обмена", width / 2f, stripH / 2, 16 * d)
                       paint.color = pal.accent
                       txt(c, "Очистить", width - 50 * d, stripH / 2, 14 * d)
@@ -1447,46 +1685,90 @@ jobs:
                   }
                   if (toolbar()) {
                       val cy = stripH / 2
-                      if (cfg.clip) toolIcon(c, 0, w / 2, cy, pal.dim, false)
-                      toolIcon(c, 1, w * 1.5f, cy, if (glass) pal.accent else pal.dim, glass)
-                      toolIcon(c, 2, w * 2.5f, cy, pal.dim, false)
+                      if (cfg.clip) toolIcon(c, 0, w / 2, cy, stripDim(), false)
+                      toolIcon(c, 1, w * 1.5f, cy, if (glass) pal.accent else stripDim(), glass)
+                      toolIcon(c, 2, w * 2.5f, cy, stripDim(), false)
                       return
                   }
                   for (i in 0..2) {
                       val s = sugg[i] ?: continue
-                      paint.color = if (i == 1) pal.text else pal.dim
+                      paint.color = if (i == 1) stripInk() else stripDim()
                       txt(c, s, w * i + w / 2, stripH / 2, 17 * d, w - 16 * d)
                   }
                   if (sugg[1] != null) {
-                      paint.color = pal.dim; paint.alpha = 70; paint.strokeWidth = d
+                      paint.color = stripDim(); paint.alpha = 70; paint.strokeWidth = d
                       c.drawLine(w, 12 * d, w, stripH - 12 * d, paint)
                       c.drawLine(2 * w, 12 * d, 2 * w, stripH - 12 * d, paint)
                       paint.alpha = 255
                   }
               }
 
-              private fun glassKey(c: Canvas, k: K, r: Float, tint: Int?) {
-                  val inf = k.pr * 1.5f * d
+              private fun lens(c: Canvas) {
+                  val ph = photo
+                  if (ph != null) drawPhoto(c, ph) else drawBlobs(c, 1f)
+              }
+
+              // Клавиша-«стекло»: тень, линза (фон чуть увеличен и сдвинут), матовая заливка, внутреннее свечение,
+              // блик, цветная дисперсия на кромке и вспышка под пальцем
+              private fun glassKey(c: Canvas, k: K, r: Float, tint: Int?, pt: P?) {
+                  val inf = k.pr * 2f * d
                   val l = k.x0 - inf
                   val t = k.top - inf
                   val rr = k.x1 + inf
                   val b = k.bottom + inf
+                  val h = b - t
                   paint.style = Paint.Style.FILL
-                  paint.color = 0x1F000000
-                  c.drawRoundRect(l, t + 1.5f * d, rr, b + 1.5f * d, r, r, paint)            // тень
-                  if (tint != null) { paint.color = tint; c.drawRoundRect(l, t, rr, b, r, r, paint) }
-                  mtx.setTranslate(0f, t)
-                  fillSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRoundRect(l, t, rr, b, r, r, paint); paint.shader = null }
+                  paint.shader = null
+                  paint.color = 0x14000000
+                  c.drawRoundRect(l - d, t + 3f * d, rr + d, b + 4f * d, r + d, r + d, paint)
+                  paint.color = 0x1E000000
+                  c.drawRoundRect(l, t + 1.5f * d, rr, b + 2f * d, r, r, paint)
+
+                  path.reset()
+                  path.addRoundRect(l, t, rr, b, r, r, Path.Direction.CW)
                   c.save()
-                  path.reset(); path.addRoundRect(l, t, rr, b, r, r, Path.Direction.CW); c.clipPath(path)
-                  hiSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRect(l, t, rr, t + (b - t) * 0.5f, paint); paint.shader = null }
+                  c.clipPath(path)
+                  if (refract) {
+                      c.save()
+                      c.translate(k.cx, k.cy - 2f * d)
+                      c.scale(1.12f, 1.12f)
+                      c.translate(-k.cx, -k.cy)
+                      lens(c)
+                      c.restore()
+                      if (photo != null) c.drawColor(Color.argb(dimA / 2, 0, 0, 0))
+                  }
+                  mtx.setTranslate(0f, t)
+                  fillSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRect(l, t, rr, b, paint); paint.shader = null }
+                  if (tint != null) { paint.color = tint; c.drawRect(l, t, rr, b, paint) }
+                  glowSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRect(l, t, rr, b, paint); paint.shader = null }
+                  hiSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRect(l, t, rr, t + h * 0.5f, paint); paint.shader = null }
+                  if (pt != null && k.pr > 0.02f) {
+                      val gl = RadialGradient(
+                          pt.x.coerceIn(k.x0, k.x1), pt.y.coerceIn(k.top, k.bottom), 38f * d,
+                          withAlpha(pal.accent, (160 * k.pr).toInt()), withAlpha(pal.accent, 0), Shader.TileMode.CLAMP
+                      )
+                      paint.shader = gl; c.drawRect(l, t, rr, b, paint); paint.shader = null
+                  }
                   c.restore()
+
+                  // тонкий блик у верхнего края
+                  paint.style = Paint.Style.FILL
+                  paint.color = Color.argb(150, 255, 255, 255)
+                  c.drawRoundRect(l + r * 0.7f, t + 1.6f * d, rr - r * 0.7f, t + 2.8f * d, d, d, paint)
+                  // кромка: две цветные «дисперсионные» линии и белая поверх
+                  paint.style = Paint.Style.STROKE
+                  paint.strokeWidth = d
+                  paint.color = fringeA
+                  c.drawRoundRect(l + 1.1f * d, t + 1.1f * d, rr - 0.1f * d, b - 0.1f * d, r, r, paint)
+                  paint.color = fringeB
+                  c.drawRoundRect(l + 0.1f * d, t + 0.1f * d, rr - 1.1f * d, b - 1.1f * d, r, r, paint)
                   rimSh?.let {
                       it.setLocalMatrix(mtx); paint.shader = it
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 1.2f * d
+                      paint.strokeWidth = 1.2f * d
                       c.drawRoundRect(l + 0.6f * d, t + 0.6f * d, rr - 0.6f * d, b - 0.6f * d, r, r, paint)
-                      paint.shader = null; paint.style = Paint.Style.FILL
+                      paint.shader = null
                   }
+                  paint.style = Paint.Style.FILL
               }
 
               private fun drawKey(c: Canvas, k: K) {
@@ -1496,28 +1778,35 @@ jobs:
                   val shiftOn = k.code == Layouts.SHIFT && shift != 0
                   val r0 = round * min(k.x1 - k.x0, k.bottom - k.top) / 2
                   val r = r0 * (1f + 0.6f * k.pr)               // при нажатии клавиша «округляется»
-                  var fg = if (enter || shiftOn) pal.onAccent else pal.text
+                  val pt = ptrs.values.firstOrNull { it.key === k }
+                  val photoGlass = glass && photo != null
+                  var fg = if (enter || shiftOn) pal.onAccent else if (photoGlass) Color.WHITE else pal.text
                   if (glass) {
                       val tint = when { enter || shiftOn -> withAlpha(pal.accent, 215); isFn -> withAlpha(pal.accent, 45); else -> null }
-                      glassKey(c, k, r, tint)
-                      if (k.pr > 0.02f) {
-                          paint.style = Paint.Style.FILL
-                          paint.color = withAlpha(pal.accent, (80 * k.pr).toInt())
-                          c.drawRoundRect(k.x0, k.top, k.x1, k.bottom, r, r, paint)
-                      }
+                      glassKey(c, k, r, tint, pt)
                   } else {
                       var bg = if (enter || shiftOn) pal.accent else if (isFn) pal.fn else pal.key
                       bg = mix(bg, pal.keyDown, k.pr)
+                      if (photo != null) bg = withAlpha(bg, 205)
                       if (k.pr > 0.5f) fg = pal.text
                       paint.style = Paint.Style.FILL
                       paint.color = bg
                       c.drawRoundRect(k.x0, k.top, k.x1, k.bottom, r, r, paint)
+                      if (outline) {
+                          paint.style = Paint.Style.STROKE
+                          paint.strokeWidth = d
+                          paint.color = withAlpha(pal.dim, 120)
+                          c.drawRoundRect(k.x0, k.top, k.x1, k.bottom, r, r, paint)
+                      }
                   }
                   paint.color = fg
                   when {
                       k.code == Layouts.SHIFT || k.code == Layouts.DEL || k.code == Layouts.ENTER -> icon(c, k, fg)
-                      k.code == Layouts.SPACE -> { paint.color = pal.dim; txt(c, if (lang == "ru") "Русский" else "English", k.cx, k.cy, 13 * d) }
-                      k.isLetter -> txt(c, if (shift != 0) k.label.uppercase() else k.label, k.cx, k.cy, 24 * d)
+                      k.code == Layouts.SPACE -> {
+                          paint.color = if (photoGlass) withAlpha(Color.WHITE, 175) else pal.dim
+                          txt(c, if (lang == "ru") "Русский" else "English", k.cx, k.cy, 13 * d)
+                      }
+                      k.isLetter -> txt(c, if (shift != 0) k.label.uppercase() else k.label, k.cx, k.cy, letterSp * d)
                       else -> txt(c, k.label, k.cx, k.cy, if (k.label.length > 1) 15 * d else 22 * d)
                   }
               }
@@ -1612,7 +1901,13 @@ jobs:
                   listOf(fn(ABC, "ABC", 1.5f), k(','), fn(SPACE, " ", 5f), k('.'), fn(ENTER, "", 1.5f))
               )
 
-              fun rows(lang: String, sym: Boolean): List<List<Spec>> = if (sym) SYMS else if (lang == "ru") RU else EN
+              private val DIGITS = letters("1234567890")
+
+              fun rows(lang: String, sym: Boolean, num: Boolean = false): List<List<Spec>> {
+                  if (sym) return SYMS
+                  val b = if (lang == "ru") RU else EN
+                  return if (num) listOf(DIGITS) + b else b
+              }
 
               // Положение букв на сетке — нужно, чтобы понимать, какие клавиши соседние (для исправления опечаток)
               private val pos = HashMap<Char, Pair<Float, Float>>()
@@ -1643,11 +1938,14 @@ jobs:
           import kotlin.math.ln
           import kotlin.math.min
 
+          /** Для одной набранной буквы: какие клавиши вероятно имелись в виду (по точке касания) и с какой вероятностью. */
+          class Alt(val chars: String, val p: FloatArray)
+
           /**
-           * Словарь + языковая модель. Из него берутся:
-           *  - вероятность следующей буквы (для «умных» зон нажатия),
-           *  - автоисправление и подсказки,
-           *  - самообучение: слова, которые вы пишете, запоминаются.
+           * Словарь + языковая модель:
+           *  - вероятность следующей буквы (для «умных» зон нажатия) с учётом предыдущего слова,
+           *  - автоисправление по точкам касаний (как на iPhone) и по расстоянию между словами,
+           *  - самообучение: слова и пары слов, которые вы пишете, запоминаются.
            */
           class Lexicon(ctx: Context, val lang: String) {
               private class Cand(val w: String, val cost: Float, val score: Float)
@@ -1658,33 +1956,45 @@ jobs:
               private val base = HashSet<String>()
               private val user = HashMap<String, Int>()
               private val words = ArrayList<String>()
+              private val bi = HashMap<String, HashMap<String, Int>>()    // предыдущее слово -> следующее -> сколько раз
+              private val biU = HashMap<String, HashMap<String, Int>>()   // только выученное у пользователя (сохраняется)
+              private val ng = HashMap<String, Float>()       // «два символа + следующий» -> вес
+              private val ngSum = HashMap<String, Float>()    // «два символа» -> сумма весов
               private val sp = ctx.getSharedPreferences("lex_$lang", Context.MODE_PRIVATE)
               private var dirty = false
-              private val ng = HashMap<String, Float>()      // «два символа + следующий» -> вес
-              private val ngSum = HashMap<String, Float>()   // «два символа» -> сумма весов
+              var prev = ""                                   // предыдущее слово в предложении
 
               init {
-                  val list = ctx.assets.open("words_$lang.txt").bufferedReader().use { it.readText() }
-                      .split(Regex("\\s+")).filter { it.isNotEmpty() }
+                  val list = readAsset(ctx, "words_$lang.txt").split(Regex("\\s+")).filter { it.isNotEmpty() }
                   list.forEachIndexed { i, w -> val t = w.lowercase(); base.add(t); add(t, 1000f / (i + 5)) }
-                  try {
-                      ctx.assets.open("ng_$lang.txt").bufferedReader().useLines { ls ->
-                          for (l in ls) {
-                              val q = l.split(' ')
-                              for (i in 1 until q.size) {
-                                  val e = q[i]
-                                  if (e.length > 2 && e[1] == ':') addNg(q[0], if (e[0] == '_') ' ' else e[0], e.substring(2).toFloat())
-                              }
-                          }
+                  for (l in readAsset(ctx, "ng_$lang.txt").lines()) {
+                      val q = l.split(' ')
+                      for (i in 1 until q.size) {
+                          val e = q[i]
+                          if (e.length > 2 && e[1] == ':') addNg(q[0], if (e[0] == '_') ' ' else e[0], e.substring(2).toFloat())
                       }
-                  } catch (e: java.io.IOException) { }
+                  }
+                  for (l in readAsset(ctx, "phrases_$lang.txt").lines()) {
+                      val ws = l.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+                      for (w in ws) if (freq[w] == null) { base.add(w); add(w, 1.5f) }
+                      for (i in 1 until ws.size) addBi(ws[i - 1], ws[i], 3, false)
+                  }
                   for (line in (sp.getString("u", "") ?: "").lines()) {
                       val p = line.split('\t')
                       val c = p.getOrNull(1)?.toIntOrNull() ?: continue
                       user[p[0]] = c
                       add(p[0], c * USER_W)
                   }
+                  for (line in (sp.getString("b", "") ?: "").lines()) {
+                      val p = line.split('\t')
+                      val c = p.getOrNull(2)?.toIntOrNull() ?: continue
+                      addBi(p[0], p[1], c, true)
+                  }
+                  dirty = false
               }
+
+              private fun readAsset(ctx: Context, name: String): String =
+                  try { ctx.assets.open(name).bufferedReader().use { it.readText() } } catch (e: java.io.IOException) { "" }
 
               private fun add(w: String, f: Float) {
                   val old = freq[w]
@@ -1700,13 +2010,9 @@ jobs:
                   ngSum[ctx2] = (ngSum[ctx2] ?: 0f) + w
               }
 
-              // Если начала слова нет в словаре, смотрим на последние две буквы: «после "ib" чаще идёт "o"»
-              private fun ngProb(p: String, c: Char): Float {
-                  if (p.length < 2) return 1f / n
-                  val ctx2 = p.substring(p.length - 2)
-                  val s = ngSum[ctx2] ?: return 1f / n
-                  if (s < 30f) return 1f / n
-                  return 0.75f * (ng[ctx2 + c] ?: 0f) / s + 0.25f / n
+              private fun addBi(a: String, b: String, c: Int, u: Boolean) {
+                  bi.getOrPut(a) { HashMap() }.let { it[b] = (it[b] ?: 0) + c }
+                  if (u) { biU.getOrPut(a) { HashMap() }.let { it[b] = (it[b] ?: 0) + c }; dirty = true }
               }
 
               fun isKnown(w: String) = base.contains(w) || (user[w] ?: 0) >= 2
@@ -1720,28 +2026,68 @@ jobs:
               /** Пользователь отменил автоисправление — слово считается знакомым. */
               fun keep(w: String) { user[w] = maxOf(user[w] ?: 0, 2); add(w, USER_W); dirty = true }
 
+              /** Слово завершено: запоминаем пару «предыдущее → это». */
+              fun noteWord(w: String) {
+                  if (w.isEmpty() || w.any { !it.isLetter() && it != '\'' }) return
+                  if (prev.isNotEmpty()) addBi(prev, w, 1, true)
+                  prev = w
+              }
+
               fun save() {
                   if (!dirty) return
-                  sp.edit().putString("u", user.entries.joinToString("\n") { it.key + "\t" + it.value }).apply()
+                  val rows = ArrayList<Triple<String, String, Int>>()
+                  for ((a, m) in biU) for ((b, c) in m) rows.add(Triple(a, b, c))
+                  rows.sortByDescending { it.third }
+                  sp.edit()
+                      .putString("u", user.entries.joinToString("\n") { it.key + "\t" + it.value })
+                      .putString("b", rows.take(600).joinToString("\n") { it.first + "\t" + it.second + "\t" + it.third })
+                      .apply()
                   dirty = false
               }
 
-              /** P(следующая буква = c | уже набранное начало слова). */
-              fun nextProb(p: String, c: Char): Float {
-                  val total = prefix[p] ?: return ngProb(p, c)
-                  return 0.9f * (prefix[p + c] ?: 0f) / total + 0.1f / n
+              // Если начала слова нет в словаре, смотрим на последние две буквы: «после "ib" чаще идёт "o"»
+              private fun ngProb(p: String, c: Char): Float {
+                  if (p.length < 2) return 1f / n
+                  val ctx2 = p.substring(p.length - 2)
+                  val s = ngSum[ctx2] ?: return 1f / n
+                  if (s < 30f) return 1f / n
+                  return 0.75f * (ng[ctx2 + c] ?: 0f) / s + 0.25f / n
               }
 
-              /** P(слово закончилось, т.е. дальше пробел | начало слова). */
+              /** P(следующая буква = c | начало слова, предыдущее слово). */
+              fun nextProb(p: String, c: Char): Float {
+                  val total = prefix[p]
+                  val pd = if (total == null) ngProb(p, c) else 0.9f * (prefix[p + c] ?: 0f) / total + 0.1f / n
+                  val m = bi[prev] ?: return pd
+                  var all = 0f
+                  var hit = 0f
+                  for ((w, cnt) in m) if (w.startsWith(p)) { all += cnt; if (w.length > p.length && w[p.length] == c) hit += cnt }
+                  if (all <= 0f) return pd
+                  val beta = min(0.6f, all / (all + 3f))
+                  return (1 - beta) * pd + beta * (0.9f * hit / all + 0.1f / n)
+              }
+
+              /** P(слово закончилось, т.е. дальше пробел | начало слова, предыдущее слово). */
               fun spaceProb(p: String): Float {
                   if (p.isEmpty()) return 0.02f
-                  val total = prefix[p] ?: return if (p.length >= 2) ngProb(p, ' ').coerceAtLeast(0.02f) else 0.15f
-                  return 0.9f * (freq[p] ?: 0f) / total + 0.03f
+                  val total = prefix[p]
+                  val pd = if (total == null) { if (p.length >= 2) ngProb(p, ' ').coerceAtLeast(0.02f) else 0.15f }
+                  else 0.9f * (freq[p] ?: 0f) / total + 0.03f
+                  val m = bi[prev] ?: return pd
+                  var all = 0f
+                  var hit = 0f
+                  for ((w, cnt) in m) if (w.startsWith(p)) { all += cnt; if (w == p) hit += cnt }
+                  if (all <= 0f) return pd
+                  val beta = min(0.6f, all / (all + 3f))
+                  return (1 - beta) * pd + beta * (0.9f * hit / all + 0.03f)
               }
+
+              private fun score(w: String) = (freq[w] ?: 0f) + 300f * (bi[prev]?.get(w) ?: 0)
 
               // Стоимость исправления: соседняя клавиша дешевле далёкой, перестановка букв — дёшево
               private fun cost(a: String, b: String): Float {
-                  val x = a.length; val y = b.length
+                  val x = a.length
+                  val y = b.length
                   val d = Array(x + 1) { FloatArray(y + 1) }
                   for (i in 0..x) d[i][0] = i * 1.2f
                   for (j in 0..y) d[0][j] = j * 1.2f
@@ -1759,10 +2105,31 @@ jobs:
                   for (w in words) {
                       if (w == t || abs(w.length - t.length) > 2) continue
                       val c = cost(t, w)
-                      if (c <= 1.9f) res.add(Cand(w, c, c * 2f - 0.5f * ln((freq[w] ?: 1f) + 1f)))
+                      if (c <= 1.9f) res.add(Cand(w, c, c * 2f - 0.5f * ln(score(w) + 1f)))
                   }
                   res.sortBy { it.score }
                   return res
+              }
+
+              // Главная «магия iPhone»: выбираем слово, которое лучше всего объясняет и точки касаний, и частоту слова
+              private fun touchBest(t: String, alts: List<Alt>): String? {
+                  fun lp(i: Int, ch: Char): Float {
+                      val a = alts[i]
+                      val j = a.chars.indexOf(ch)
+                      return ln(if (j >= 0) a.p[j].coerceAtLeast(0.01f) else 0.01f)
+                  }
+                  var typedLL = 0f
+                  for (i in t.indices) typedLL += lp(i, t[i])
+                  var best: String? = null
+                  var bs = typedLL + 0.6f          // запас: исправляем, только если уверенно лучше
+                  for (w in words) {
+                      if (w.length != t.length || w == t) continue
+                      var s = 0f
+                      for (i in w.indices) s += lp(i, w[i])
+                      s += 0.35f * ln(1f + score(w))
+                      if (s > bs) { bs = s; best = w }
+                  }
+                  return best
               }
 
               private fun matchCase(typed: String, w: String): String = when {
@@ -1772,22 +2139,23 @@ jobs:
               }
 
               /** Слово для автоисправления или null, если слово править не нужно. */
-              fun autoCorrect(typed: String): String? {
+              fun autoCorrect(typed: String, alts: List<Alt>?): String? {
                   val t = typed.lowercase()
                   if (t.length < 3 || isKnown(t) || t.any { !it.isLetter() }) return null
+                  if (alts != null && alts.size == t.length) touchBest(t, alts)?.let { return matchCase(typed, it) }
                   val best = ranked(t).firstOrNull { it.cost <= 1.3f } ?: return null
                   return matchCase(typed, best.w)
               }
 
               /** [главное, второе, третье]; главное подставится по пробелу. */
-              fun suggest(typed: String, correct: Boolean): List<String> {
+              fun suggest(typed: String, correct: Boolean, alts: List<Alt>?): List<String> {
                   val t = typed.lowercase()
-                  val auto = if (correct) autoCorrect(typed) else null
+                  val auto = if (correct) autoCorrect(typed, alts) else null
                   val res = ArrayList<String>()
                   res.add(auto ?: typed)
                   val pool = ArrayList<String>()
                   if (auto != null) pool.add(typed)
-                  words.filter { it.startsWith(t) && it != t }.sortedByDescending { freq[it] ?: 0f }.take(3)
+                  words.filter { it.startsWith(t) && it != t }.sortedByDescending { score(it) }.take(3)
                       .forEach { pool.add(matchCase(typed, it)) }
                   if (!isKnown(t)) ranked(t).take(2).forEach { pool.add(matchCase(typed, it.w)) }
                   for (p in pool) if (res.size < 3 && p !in res) res.add(p)
@@ -1805,7 +2173,10 @@ jobs:
           import android.content.Context
           import android.content.Intent
           import android.content.SharedPreferences
+          import android.graphics.Bitmap
+          import android.graphics.BitmapFactory
           import android.graphics.Typeface
+          import android.graphics.drawable.ColorDrawable
           import android.os.Bundle
           import android.provider.Settings
           import android.view.View
@@ -1820,21 +2191,35 @@ jobs:
           import android.widget.Spinner
           import android.widget.Switch
           import android.widget.TextView
+          import android.widget.Toast
+          import java.io.File
 
           class MainActivity : Activity() {
               private lateinit var st: SharedPreferences
-              private lateinit var preview: KeyboardView
+              private var preview: KeyboardView? = null
+              private var scroll: ScrollView? = null
 
               override fun onCreate(b: Bundle?) {
                   super.onCreate(b)
                   st = getSharedPreferences("settings", Context.MODE_PRIVATE)
+                  build()
+              }
+
+              // Экран пересобирается на месте (без recreate), поэтому при смене темы нет чёрных миганий
+              private fun build() {
+                  val y0 = scroll?.scrollY ?: 0
                   val p = Palette.load(this)
                   val d = resources.displayMetrics.density
                   fun dp(v: Int) = (v * d).toInt()
 
-                  preview = KeyboardView(this)
-                  preview.lexicon = Lexicon(this, "en")
-                  fun changed() = preview.applySettings()
+                  window.setBackgroundDrawable(ColorDrawable(p.bg))
+                  window.statusBarColor = p.bg
+                  window.navigationBarColor = p.bg
+
+                  val pv = KeyboardView(this)
+                  pv.lexicon = Lexicon(this, "en")
+                  preview = pv
+                  fun changed() = pv.applySettings()
 
                   val col = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
@@ -1884,12 +2269,11 @@ jobs:
                               (super.getDropDownView(pos, v, parent) as TextView).also { it.setTextColor(p.text); it.setBackgroundColor(p.key) }
                       }
                       sp.setSelection(st.getInt(key, 0))
-                      var first = true
                       sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                           override fun onItemSelected(a: AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                              if (first) { first = false; return }
+                              if (pos == st.getInt(key, 0)) return          // ничего не изменилось
                               st.edit().putInt(key, pos).apply()
-                              recreate()
+                              build()                                       // перекрасить экран без пересоздания
                           }
                           override fun onNothingSelected(a: AdapterView<*>?) {}
                       }
@@ -1903,31 +2287,73 @@ jobs:
                       (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
                   })
 
-                  col.addView(tv("Внешний вид", 20f, true))
-                  col.addView(spin("Цветовая схема", "theme", listOf("Material You (по обоям)", "Фиолетовая", "Синяя", "Зелёная", "Красная", "Розовая", "Графит")))
+                  col.addView(tv("Цвета и тема", 20f, true))
+                  col.addView(spin("Цветовая схема", "theme",
+                      listOf("Material You (по обоям)", "Фиолетовая", "Синяя", "Зелёная", "Красная", "Розовая", "Графит", "Свой цвет (оттенок ниже)")))
+                  col.addView(seek("Оттенок своего цвета", "hue", 0, 359, 265, "°"))
                   col.addView(spin("Тема", "mode", listOf("Как в системе", "Светлая", "Тёмная")))
+
+                  col.addView(tv("Жидкое стекло и фон", 20f, true))
                   col.addView(sw("Жидкое стекло", "glass", false))
+                  col.addView(sw("Преломление (линза на клавишах)", "refract", true))
                   col.addView(seek("Плотность стекла", "glassLvl", 0, 100, 60, "%"))
+                  col.addView(btn("Фон из галереи") {
+                      startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), 7)
+                  })
+                  col.addView(btn("Убрать фон") { st.edit().putBoolean("bgImg", false).apply(); changed() })
+                  col.addView(seek("Затемнение фона", "dim", 0, 80, 35, "%"))
+
+                  col.addView(tv("Форма клавиш", 20f, true))
                   col.addView(seek("Высота клавиш", "kh", 44, 72, 58, " dp"))
                   col.addView(seek("Отступ по бокам", "side", 0, 14, 2, " dp"))
                   col.addView(seek("Зазор между клавишами", "kg", 0, 8, 3, " dp"))
                   col.addView(seek("Скругление клавиш", "round", 0, 100, 70, "%"))
+                  col.addView(seek("Размер букв", "letterSp", 16, 32, 24, " sp"))
+                  col.addView(sw("Ряд цифр сверху", "numRow", false))
+                  col.addView(sw("Всплывающая буква при нажатии", "bubble", true))
+                  col.addView(sw("Обводка клавиш (без стекла)", "outline", false))
 
                   col.addView(tv("Набор текста", 20f, true))
                   col.addView(sw("Умные зоны нажатия", "smart", true))
                   col.addView(seek("Сила умных зон", "strength", 0, 100, 60, "%"))
                   col.addView(sw("Автоисправление", "ac", true))
-                  col.addView(sw("Вибрация", "haptic", true))
+                  col.addView(sw("Заглавная буква в начале предложения", "autoCap", true))
                   col.addView(sw("История буфера обмена", "clip", true))
 
-                  val scroll = ScrollView(this).apply { addView(col) }
+                  col.addView(tv("Отклик", 20f, true))
+                  col.addView(seek("Сила вибрации (0 — выкл)", "vib", 0, 100, 40, "%"))
+                  col.addView(sw("Звук нажатий", "sound", false))
+
+                  val sc = ScrollView(this).apply { addView(col) }
+                  scroll = sc
                   val root = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
                       setBackgroundColor(p.bg)
-                      addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-                      addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                      addView(sc, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                      addView(pv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                   }
                   setContentView(root)
+                  sc.post { sc.scrollTo(0, y0) }
+              }
+
+              @Deprecated("Deprecated in Java")
+              override fun onActivityResult(req: Int, res: Int, data: Intent?) {
+                  super.onActivityResult(req, res, data)
+                  if (req != 7 || res != RESULT_OK) return
+                  val uri = data?.data ?: return
+                  try {
+                      val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                      contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o) }
+                      var s = 1
+                      while (o.outWidth / (s * 2) >= 1080) s *= 2
+                      val o2 = BitmapFactory.Options().apply { inSampleSize = s }
+                      val bmp = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o2) } ?: return
+                      File(filesDir, "bg.jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+                      st.edit().putBoolean("bgImg", true).putLong("bgv", System.currentTimeMillis()).apply()
+                      preview?.applySettings()
+                  } catch (e: Exception) {
+                      Toast.makeText(this, "Не удалось загрузить картинку", Toast.LENGTH_SHORT).show()
+                  }
               }
           }
           END_OF_YOUKEY_FILE
@@ -1951,7 +2377,7 @@ jobs:
                   // оттенок и насыщенность для тем 1..6: фиолетовая, синяя, зелёная, красная, розовая, графит
                   private val SEEDS = arrayOf(
                       floatArrayOf(265f, 1f), floatArrayOf(265f, 1f), floatArrayOf(215f, 1f), floatArrayOf(145f, 0.9f),
-                      floatArrayOf(5f, 1f), floatArrayOf(330f, 1f), floatArrayOf(220f, 0.12f)
+                      floatArrayOf(5f, 1f), floatArrayOf(330f, 1f), floatArrayOf(220f, 0.12f), floatArrayOf(265f, 1f)
                   )
 
                   private fun hsl(h: Float, s: Float, l: Float): Int {
@@ -1995,7 +2421,7 @@ jobs:
                               c(sys.system_neutral1_900), c(sys.system_neutral1_500)
                           )
                       }
-                      return seeded(SEEDS[t][0], SEEDS[t][1], dark)
+                      return seeded(if (t == 7) cfg.hue.toFloat() else SEEDS[t][0], SEEDS[t][1], dark)
                   }
               }
           }
