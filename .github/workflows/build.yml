@@ -1,4 +1,4 @@
-name: Build APK
+: Build APK
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -60,6 +60,510 @@ jobs:
               </application>
           </manifest>
           END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/assets/ng_en.txt')"
+          cat > 'app/src/main/assets/ng_en.txt' <<'END_OF_YOUKEY_FILE'
+          aa r:5
+          ab l:791 i:203 b:132 o:118 a:85 e:68
+          ac k:455 e:343 t:333 h:271 i:226 c:152
+          ad e:265 _:262 i:211 d:107 o:104 a:88
+          ae _:81 r:64 t:12 n:11 o:9 s:8
+          af f:133 t:116 e:28 _:18 i:16 o:12
+          ag e:476 g:146 o:123 i:123 n:76 r:74
+          ah _:70 s:41 e:31 a:14 o:12 i:11
+          ai n:353 l:227 r:196 s:62 d:52 t:50
+          aj o:22 e:8 a:7 i:5
+          ak e:215 i:74 _:63 a:20 y:14 u:5
+          al _:1904 i:764 l:679 e:287 a:202 o:184
+          am e:263 i:214 p:198 _:173 b:172 a:171
+          an t:1038 _:814 d:649 c:505 i:374 g:330
+          ao r:6 _:5 l:4
+          ap h:389 p:288 e:150 o:146 i:101 _:99
+          aq u:46
+          ar i:564 d:505 _:460 t:385 a:331 y:328
+          as t:617 s:383 e:231 h:191 i:178 c:97
+          at e:1726 i:1520 o:733 h:379 t:282 _:281
+          au t:159 s:78 d:75 r:74 n:69 l:55
+          av e:231 i:122 a:84 o:55 y:10 u:10
+          aw _:74 a:48 n:33 l:25 k:24 d:14
+          ax i:75 _:39 e:20 y:11 o:11 a:11
+          ay _:238 e:40 a:26 o:23 m:21 s:20
+          az e:52 i:44 o:35 z:27 a:17 y:8
+          ba r:229 c:226 l:208 n:167 t:160 s:120
+          bb e:116 i:85 l:62 y:36 a:24 o:14
+          bc o:12 l:7 a:7 h:4
+          bd u:16 o:14 i:10 e:9 a:4
+          be r:313 d:139 l:135 a:119 n:91 s:73
+          bf u:5
+          bh o:8 a:6 e:4
+          bi l:257 n:160 t:154 o:119 r:89 c:88
+          bj e:22 u:13
+          bl e:936 y:279 a:169 i:131 o:128 u:64
+          bm i:13 e:11 a:7
+          bn o:10 e:7
+          bo a:172 o:146 r:130 l:113 n:111 u:104
+          bp r:6 a:5
+          br a:264 i:207 e:174 o:165 u:53 y:16
+          bs t:60 e:41 o:35 c:23 i:21 u:8
+          bt e:16 r:12 l:9 a:7 u:5 o:5
+          bu l:141 r:133 s:104 t:100 c:44 n:43
+          bv e:8 i:7
+          bw o:6 a:4
+          by _:57 s:17 t:15 r:7 p:5 l:5
+          ca l:790 t:495 r:432 n:282 p:158 s:148
+          cc u:70 o:51 e:49 i:48 a:38 h:20
+          cd o:8 y:4
+          ce _:787 n:346 r:216 l:139 s:125 o:93
+          ch a:432 e:430 i:410 _:326 o:261 r:152
+          ci t:205 a:200 n:181 s:154 d:145 o:100
+          ck _:472 e:221 l:95 s:93 i:85 b:44
+          cl e:225 a:205 o:175 i:156 u:59 y:8
+          cm a:4
+          cn i:7 e:5 o:4
+          co n:759 m:409 r:326 l:281 u:202 p:197
+          cq u:21
+          cr o:305 a:280 e:250 i:180 u:119 y:58
+          cs _:115
+          ct i:465 o:220 _:196 a:120 u:87 e:74
+          cu l:380 r:201 t:114 s:102 m:86 p:54
+          cy _:324 c:65 t:49 s:25 a:21 m:16
+          cz a:8
+          da t:126 n:121 l:118 r:83 m:73 c:47
+          db a:30 o:18 r:13 i:10 e:9 u:8
+          dc a:23 h:11 o:7 l:7 u:5 r:5
+          dd e:99 l:89 i:76 y:21 a:16 u:8
+          de r:695 _:518 n:302 s:201 c:196 m:140
+          df i:16 a:15 u:12 o:8 l:8
+          dg e:116 i:16 y:10 m:7 r:5 u:4
+          dh o:25 e:20 a:10 u:6 i:5
+          di s:412 n:304 c:280 a:270 t:181 o:136
+          dj u:25 o:5 e:4 a:4
+          dl e:206 i:50 y:34 o:18 a:13
+          dm i:40 a:33 e:21 o:19
+          dn e:109 a:8 o:6 i:6
+          do m:123 w:122 n:98 r:84 _:76 l:74
+          dp a:14 i:11 o:7 r:5 l:5
+          dr o:225 a:187 i:111 e:87 u:58 y:35
+          ds t:49 m:34 h:31 _:26 i:15 o:14
+          dt h:20 a:4
+          du c:141 l:92 r:47 s:41 m:37 n:29
+          dv e:33 i:16 a:7 o:5
+          dw o:33 a:33 i:22 e:12
+          dy _:134 s:46 n:32 l:15 e:11 m:8
+          ea r:353 d:353 t:308 s:199 l:178 n:132
+          eb o:96 r:76 a:68 e:58 u:54 i:33
+          ec t:539 o:165 i:153 e:126 h:123 u:117
+          ed _:1637 i:246 e:116 u:74 o:72 a:72
+          ee _:228 d:181 n:148 r:116 p:110 t:91
+          ef u:100 i:89 e:68 f:55 o:54 a:51
+          eg a:147 i:88 r:84 e:74 o:62 u:42
+          eh o:55 e:48 a:29 i:14 y:8 _:7
+          ei n:144 g:87 s:78 t:39 v:22 l:21
+          ej u:15 e:12 a:11 o:7
+          ek _:21 e:18 i:14 n:8 a:7 l:6
+          el l:454 e:422 i:354 _:321 a:174 o:123
+          em i:294 e:291 a:238 o:186 p:137 b:128
+          en t:1572 _:677 e:551 c:497 d:390 i:299
+          eo u:165 l:87 n:66 p:63 s:35 r:32
+          ep i:177 t:157 a:104 e:96 h:90 r:71
+          eq u:127
+          er _:3393 i:658 a:603 e:497 o:431 s:415
+          es s:2030 t:628 _:510 i:265 c:211 e:161
+          et _:511 e:389 i:332 r:291 t:262 a:230
+          eu r:129 t:47 m:44 s:37 p:35 d:27
+          ev e:213 i:119 a:83 o:54 u:7 y:4
+          ew a:80 o:78 _:74 i:49 e:43 s:32
+          ex p:158 t:151 c:89 i:78 a:76 e:64
+          ey _:139 e:51 b:12 m:11 a:11 s:9
+          ez e:23 z:12 i:10 o:6 _:5 u:4
+          fa c:108 r:82 l:74 n:63 t:62 s:47
+          fb o:4
+          fe r:246 c:76 l:51 n:50 a:50 e:45
+          ff i:114 _:113 e:110 l:52 o:22 y:19
+          fh a:4
+          fi s:159 c:158 n:145 r:107 l:105 e:94
+          fl a:217 o:156 e:132 u:102 i:70 y:48
+          fn e:6
+          fo r:470 l:97 o:92 u:48 g:24 i:18
+          fr a:118 e:110 o:108 i:83 u:40 y:5
+          ft _:94 e:60 i:24 y:15 s:10 w:6
+          fu l:332 s:66 r:64 n:62 t:25 g:22
+          fy _:165 i:10
+          ga t:190 l:148 n:138 r:123 m:111 s:72
+          gb o:16 a:8 i:5 e:5
+          gd o:8 a:6
+          ge _:555 n:430 r:313 d:113 o:99 s:76
+          gf i:11 u:8
+          gg e:174 i:120 l:53 y:31 a:29 r:19
+          gh t:340 _:49 o:31 s:28 a:25 e:22
+          gi n:235 c:170 s:167 a:72 t:59 l:53
+          gl e:168 o:109 a:103 i:73 y:65 u:46
+          gm a:60 e:37 o:8 i:7 _:6
+          gn a:82 e:79 o:70 i:62 _:32 u:8
+          go n:143 r:71 _:62 o:50 t:47 l:45
+          gp i:6
+          gr a:668 o:167 e:164 i:116 u:45
+          gs _:47 t:22 h:13 p:7 a:4
+          gt h:13 a:6 i:5 r:4 o:4
+          gu e:93 i:90 l:77 a:72 n:57 r:43
+          gw o:14 a:12 e:4
+          gy _:337 n:32 r:30 m:18 p:9
+          gz a:4
+          ha n:293 r:287 l:234 m:96 t:95 i:77
+          hb o:34 a:14 r:7 u:4 l:4 i:4
+          hc a:9 l:6 o:4
+          hd u:4 r:4 o:4
+          he r:677 a:372 m:166 l:158 n:157 t:131
+          hf u:25
+          hh o:8 e:4
+          hi n:287 l:212 c:211 p:209 s:145 t:113
+          hl o:56 e:51 i:27 a:15 y:10
+          hm e:44 a:34 i:15 o:10 _:10
+          hn e:73 o:30 i:28 a:4 _:4
+          ho r:342 l:247 u:206 n:201 m:148 o:144
+          hp a:9 o:7 l:4 i:4
+          hr o:215 i:81 a:67 e:66 u:23 y:13
+          hs _:322 t:12 h:6 o:4 i:4 a:4
+          ht _:169 e:53 h:44 i:29 s:19 l:16
+          hu m:101 r:58 n:58 s:48 g:20 t:18
+          hw a:29 o:22 e:8 i:5 h:4
+          hy _:260 p:147 d:120 s:67 l:67 t:57
+          ia _:497 l:448 n:300 t:286 r:102 b:90
+          ib l:226 e:85 i:73 r:66 u:52 b:50
+          ic _:1813 a:818 i:386 k:307 e:238 u:150
+          id e:489 _:454 i:230 a:133 d:80 o:62
+          ie r:210 _:190 n:184 s:97 t:76 l:71
+          if i:166 y:135 e:118 o:107 f:91 t:59
+          ig h:348 n:161 a:128 i:86 e:82 r:77
+          ih e:15 i:9 o:5 y:4
+          ii _:32 i:8
+          ij o:6 a:5
+          ik e:124 i:24 _:20 a:15 v:6
+          il l:551 i:453 y:376 e:265 _:214 a:145
+          im p:295 e:231 a:153 i:144 m:128 o:83
+          in g:2174 e:1387 _:639 t:557 a:495 d:320
+          io n:1853 u:241 l:141 t:68 s:68 r:57
+          ip _:179 p:141 e:101 a:76 l:67 h:61
+          iq u:78
+          ir e:223 r:109 i:89 a:85 d:81 t:78
+          is t:1203 m:652 h:552 _:549 e:246 s:199
+          it y:784 e:637 i:502 a:342 _:270 t:234
+          iu m:323 s:15 r:9 n:5
+          iv e:648 i:174 a:131 o:44 _:15 u:6
+          iw i:8 a:6 o:4 e:4
+          ix _:57 t:18 i:17 e:15 o:6 a:6
+          iy a:9 e:5
+          iz e:596 a:85 z:42 o:23 i:18 _:9
+          ja c:71 m:23 r:13 n:10 b:10 y:9
+          je c:53 r:16 t:15 l:11 s:10 w:8
+          ji n:12 t:11 g:11 b:5 _:5 v:4
+          jo u:36 i:30 y:22 l:15 b:14 r:13
+          ju r:43 n:38 d:32 g:25 s:24 m:12
+          ka b:44 _:39 l:35 r:34 t:30 g:21
+          kb o:22 a:12 i:10 e:8 r:7 u:5
+          kc l:5 a:5 h:4
+          kd o:6 a:5
+          ke r:317 _:229 t:110 n:80 d:54 y:47
+          kf i:14 u:10 a:5
+          kh o:22 a:16 e:13 s:4 _:4
+          ki n:350 l:83 s:42 t:35 e:28 d:23
+          kk e:9 a:7 i:5
+          kl e:93 i:27 o:14 y:13 a:10 u:7
+          km a:24 e:7
+          kn e:49 o:44 i:30 a:14 u:6
+          ko u:12 _:12 o:9 n:8 l:8 r:7
+          kp i:10 o:9 l:4
+          kr o:17 a:15 i:6 e:6 u:5
+          ks t:34 _:31 h:21 m:10 i:9 l:8
+          kt o:13 a:10 i:5 h:4
+          ku p:15 l:9 m:7 r:4 d:4 _:4
+          kw o:19 a:18 e:12
+          ky _:111 l:11 a:8 w:5 s:5 d:4
+          la t:693 n:432 r:397 s:275 c:245 _:202
+          lb o:36 a:26 e:16 u:15 i:14 l:5
+          lc a:38 h:29 o:27 i:23 u:16 e:13
+          ld _:142 e:84 i:36 o:24 s:15 r:14
+          le _:1758 s:514 r:369 n:316 t:267 a:235
+          lf i:38 _:29 u:16 e:13 a:12 l:10
+          lg a:29 i:25 e:22 o:13 u:8 r:6
+          lh o:18 e:15 a:9
+          li n:739 t:662 s:431 c:358 g:203 a:203
+          lk _:54 i:26 a:25 e:17 y:14 s:13
+          ll i:366 e:352 a:346 _:308 o:256 y:223
+          lm i:40 a:37 e:34 _:29 o:24 s:9
+          ln e:110 u:4
+          lo g:614 w:199 r:191 t:184 c:182 u:171
+          lp h:34 a:25 i:24 o:13 _:13 e:11
+          lq u:5
+          lr y:10 o:9 a:4
+          ls i:35 t:23 e:19 _:18 h:15 o:14
+          lt i:126 _:100 e:72 r:48 a:45 u:43
+          lu m:189 s:162 t:122 n:79 c:72 e:65
+          lv e:79 a:30 i:19 u:5 o:5
+          lw o:24 a:15 e:6
+          lx i:8 v:4
+          ly _:1110 s:83 p:44 c:43 t:37 m:36
+          ma n:733 t:510 r:290 l:223 _:148 s:143
+          mb l:101 e:101 o:86 a:82 r:75 i:70
+          me n:885 t:461 r:356 _:304 d:159 l:145
+          mf l:9 o:8 i:8 u:7 r:4
+          mh o:9
+          mi n:559 s:390 c:326 t:233 l:165 d:105
+          ml e:27 i:9 a:4
+          mm e:197 i:110 a:88 o:84 u:52 y:27
+          mn i:42 e:31 a:23 o:11 _:11
+          mo n:420 r:255 u:144 t:134 s:114 l:108
+          mp e:160 l:140 a:111 h:103 o:101 _:79
+          mr o:12 a:4
+          ms t:17 h:12 _:9 o:8 i:8 e:8
+          mu l:168 s:104 t:74 n:68 r:59 c:28
+          mv i:8
+          mw o:6 a:5
+          my _:189 t:23 c:21 o:19 l:15 s:13
+          na t:471 l:428 r:219 _:146 n:138 b:103
+          nb e:25 o:23 a:20 r:11 i:8 u:6
+          nc e:659 h:248 y:224 i:134 o:111 t:79
+          nd e:518 _:427 i:229 o:163 a:146 r:104
+          ne s:1442 _:1119 r:375 t:201 d:134 c:103
+          nf i:64 l:58 e:57 a:49 o:48 u:36
+          ng _:1916 e:263 l:121 u:108 i:95 s:80
+          nh a:34 e:30 o:28 i:9 u:8 y:4
+          ni c:424 s:336 t:308 n:222 a:169 z:118
+          nj u:19 o:13 a:10 e:6
+          nk _:127 e:55 i:43 l:27 y:24 a:19
+          nl i:47 e:35 a:16 y:15 o:12
+          nm e:46 a:30 o:20 i:9
+          nn e:218 i:135 a:76 y:59 o:50 u:38
+          no n:364 m:158 u:149 s:130 r:127 t:121
+          np o:26 r:12 l:12 i:12 e:11 a:11
+          nq u:51
+          nr e:41 y:21 o:19 i:12 u:8 a:8
+          ns i:176 t:164 e:142 u:93 o:88 _:74
+          nt _:1389 i:589 e:568 a:320 r:236 h:200
+          nu m:86 t:70 l:52 c:49 r:35 s:34
+          nv e:72 i:41 o:28 a:20 u:4
+          nw o:31 a:26 i:12 e:10 r:7
+          nx _:13 i:7
+          ny _:196 m:71 l:15 a:8 w:6 i:6
+          nz y:15 o:15 a:13 e:10 i:7
+          oa r:154 t:118 d:90 c:44 l:29 s:28
+          ob i:97 b:81 l:76 s:71 a:71 e:54
+          oc k:300 a:153 h:120 i:78 e:77 r:72
+          od _:192 e:173 i:149 o:77 y:65 d:49
+          oe s:76 _:32 r:26 t:21 n:19 v:15
+          of f:108 _:53 t:33 i:25 a:17 e:16
+          og r:297 i:272 y:266 e:201 g:92 a:73
+          oh e:20 o:18 i:9 y:8 u:7 a:7
+          oi d:247 n:113 s:87 l:83 c:41 t:32
+          oj e:9 o:5
+          ok e:112 _:96 i:32 a:14 s:10 y:7
+          ol o:589 i:393 e:306 l:237 a:187 y:175
+          om e:508 a:338 i:230 p:196 _:177 o:169
+          on _:2065 i:506 e:503 a:451 t:287 o:283
+          oo d:249 t:208 k:162 n:137 m:103 l:99
+          op h:319 e:219 p:155 i:150 _:139 o:112
+          oq u:43
+          or _:767 i:428 t:412 e:396 m:302 y:294
+          os t:378 e:314 i:292 s:164 c:115 p:102
+          ot h:268 _:247 i:242 o:230 e:186 t:159
+          ou s:1248 t:378 n:327 r:175 g:102 l:63
+          ov e:536 i:65 a:58 o:19 u:7
+          ow _:171 n:161 e:122 l:54 b:37 s:34
+          ox i:79 _:64 y:39 a:11 e:10 t:6
+          oy _:69 a:37 e:14 s:8 i:7 m:6
+          oz o:37 e:24 y:13 z:5 i:5 _:4
+          pa r:442 t:267 n:217 l:155 s:128 c:120
+          pb o:14 a:6 e:5 r:4
+          pc o:11 a:6
+          pd o:6 a:5
+          pe r:931 n:283 _:229 d:207 t:144 c:137
+          pf u:10 r:8 i:5 a:4
+          pg r:4
+          ph o:379 i:292 y:254 e:197 a:190 _:125
+          pi n:333 c:196 t:152 l:110 e:102 s:99
+          pk i:7
+          pl a:400 e:273 i:149 o:112 u:78 y:19
+          pm e:12 a:10 o:5 _:4
+          pn e:26 o:17
+          po l:278 s:267 r:251 t:147 n:126 d:82
+          pp e:288 i:143 l:65 r:55 o:52 y:41
+          pr o:612 e:581 i:255 a:93 u:28 y:6
+          ps i:71 y:52 e:39 t:33 _:32 o:24
+          pt i:199 o:81 _:75 e:64 a:49 u:27
+          pu l:119 r:108 t:75 n:67 s:42 b:27
+          pw a:9 o:8 i:5
+          py _:138 r:77 l:11 g:9 e:7 c:6
+          qu i:290 a:243 e:239 o:24 y:7
+          ra t:790 n:611 p:480 c:382 l:358 m:262
+          rb o:120 i:105 a:95 e:48 u:38 _:26
+          rc h:233 e:103 u:82 a:63 o:55 i:45
+          rd _:400 i:127 e:83 a:56 o:51 s:26
+          re _:707 s:626 a:454 c:347 t:331 d:318
+          rf u:38 i:35 e:31 o:25 a:24 l:22
+          rg e:152 i:82 a:81 o:49 y:25 u:22
+          rh e:63 o:47 a:28 i:27 y:21 u:9
+          ri n:591 c:530 a:417 t:412 s:406 d:200
+          rj a:11 u:6 e:6
+          rk _:175 e:54 i:38 s:24 a:20 y:15
+          rl i:85 e:77 a:45 o:41 _:40 y:34
+          rm _:219 a:210 i:168 e:112 o:110 u:27
+          rn _:169 e:137 i:106 a:106 o:27 u:20
+          ro u:398 n:398 p:373 s:330 m:256 t:249
+          rp h:98 o:63 e:55 r:37 a:35 l:34
+          rq u:25
+          rr e:200 i:181 a:127 y:106 o:104 h:40
+          rs e:206 i:114 t:100 h:79 o:64 a:59
+          rt i:254 _:226 h:200 e:153 a:91 u:55
+          ru s:163 m:144 n:91 c:83 b:67 d:52
+          rv e:89 i:67 a:58 o:11
+          rw o:61 a:32 e:21 i:12 h:9 r:8
+          ry _:1140 o:49 m:42 p:33 s:27 t:21
+          rz a:7 i:4
+          sa l:223 n:165 t:104 r:94 c:69 i:64
+          sb o:16 a:14 e:13 y:10 u:6 r:5
+          sc o:239 a:230 r:200 e:186 h:133 i:130
+          sd e:10 i:8 o:7 a:7
+          se _:735 r:287 n:204 s:188 m:150 l:138
+          sf e:15 o:13 i:13 u:11
+          sg r:9 u:8 i:8 e:7
+          sh _:523 i:321 o:235 a:215 e:196 r:61
+          si s:382 o:262 n:244 t:232 d:149 v:139
+          sj u:6
+          sk i:120 e:64 _:35 y:31 a:17 u:8
+          sl a:97 i:94 e:81 o:59 u:49 y:7
+          sm _:628 a:159 o:89 i:87 e:83 u:30
+          sn e:126 o:67 a:55 i:31 u:17
+          so n:193 l:185 r:174 m:166 c:78 u:77
+          sp e:271 i:209 o:192 a:152 h:108 r:91
+          sq u:120
+          sr e:13 o:8 u:7
+          ss _:1856 i:332 e:212 a:114 o:102 u:58
+          st _:1093 i:730 e:696 r:640 a:603 o:431
+          su b:297 r:218 p:177 m:79 l:73 n:69
+          sv e:5
+          sw o:73 a:73 e:70 i:54
+          sy n:113 _:106 c:49 m:46 l:41 s:20
+          ta t:453 l:408 n:359 r:281 b:238 i:153
+          tb o:34 a:33 r:12 i:8 e:7 u:6
+          tc h:259 a:16 o:14 r:9 l:9 y:5
+          td o:15 _:5 r:4 i:4
+          te _:2125 r:1817 n:451 d:395 l:210 e:155
+          tf u:57 i:23 a:12 o:10 e:6 l:4
+          tg u:11 r:7 e:7 o:5 a:5 _:5
+          th e:636 o:266 _:263 i:238 r:183 s:181
+          ti o:1452 c:1207 n:713 v:419 s:337 l:251
+          tj a:4
+          tl e:249 i:60 y:31 a:23 o:14 _:6
+          tm e:60 a:40 o:18 i:5
+          tn e:97 a:6 i:5
+          to r:1060 n:325 m:253 p:165 l:155 _:122
+          tp a:12 o:11 r:9 l:8 i:7 u:5
+          tr a:767 i:710 o:501 e:267 u:174 y:160
+          ts _:52 t:30 h:27 p:17 m:16 e:15
+          tt e:488 i:222 a:102 o:94 l:84 y:43
+          tu r:376 a:99 m:90 d:71 n:60 s:59
+          tw i:56 a:46 o:44 e:39 r:5 h:4
+          ty _:1041 p:101 l:68 r:32 m:16 c:9
+          tz _:25 i:10 e:10 y:5 o:4
+          ua l:155 r:97 t:95 n:50 d:47 c:22
+          ub b:78 l:64 s:61 e:61 i:59 t:46
+          uc k:140 t:108 h:87 e:65 i:63 c:41
+          ud e:110 i:93 d:52 g:45 _:40 a:39
+          ue _:178 n:84 t:47 s:47 r:43 l:30
+          uf f:122 t:8 l:7 a:5 _:4
+          ug h:132 g:88 a:43 _:42 e:34 u:18
+          uh r:4
+          ui t:137 n:86 s:74 l:72 d:48 r:32
+          uj a:6
+          uk e:16 _:11 k:8 i:6 o:4 a:4
+          ul a:472 _:236 t:221 l:153 e:151 i:108
+          um _:583 b:157 p:120 e:115 m:105 i:93
+          un d:480 c:223 t:220 i:145 g:108 s:81
+          uo u:50 r:28 t:13 d:11 s:10 y:6
+          up e:156 _:86 p:79 l:46 t:40 r:32
+          ur e:358 a:237 i:229 g:124 _:123 r:120
+          us _:1350 e:266 t:260 i:120 h:108 s:81
+          ut _:185 e:168 i:159 t:147 o:125 h:113
+          uu m:7
+          uv i:29 e:23 a:8 u:4
+          ux _:27 o:7 u:6 i:6 e:6
+          uy _:11
+          uz z:30 e:8 o:4 a:4
+          va l:168 t:107 n:91 r:89 s:44 g:43
+          ve r:873 _:627 n:266 l:124 s:107 t:51
+          vi s:170 t:143 n:126 a:78 c:75 l:73
+          vo l:103 c:54 r:53 i:31 u:23 t:20
+          vr e:4
+          vt _:4
+          vu l:51 s:5 r:5
+          vv y:5
+          vy _:27
+          wa r:218 y:127 t:112 l:74 s:65 n:49
+          wb o:19 a:11 e:10 r:7 i:6
+          wc a:4
+          wd r:9 y:8 i:7 e:7 _:7 l:4
+          we r:129 e:124 a:90 l:74 i:37 s:21
+          wf u:8 i:8 l:4 a:4
+          wg r:4
+          wh i:124 e:93 o:50 a:35 y:5
+          wi n:179 t:90 s:64 l:49 r:27 g:25
+          wk _:8 i:7
+          wl _:31 e:24 i:13 a:7 y:5
+          wm a:15 e:11
+          wn _:93 e:25 s:24 i:15 t:8 y:5
+          wo r:355 o:136 m:122 l:18 n:13 u:9
+          wp a:6 o:4
+          wr i:56 e:22 a:20 o:19 y:8
+          ws e:11 h:9 w:6 t:6 p:6 _:6
+          wt h:12 o:5 _:5
+          wu r:4
+          ww o:9
+          wy _:23
+          xa n:19 t:18 m:15 c:14 g:11 s:7
+          xc i:24 e:17 u:16 l:12 r:11 a:6
+          xe r:34 n:21 c:20 m:18 d:12 s:10
+          xf o:5
+          xh i:9 a:9 o:7
+          xi s:44 c:31 d:30 a:30 n:29 l:22
+          xl e:5
+          xo r:15 n:13 t:12 s:9 l:9 m:6
+          xp e:49 l:35 o:25 a:19 r:13 u:11
+          xs e:4
+          xt r:60 e:43 u:20 i:17 o:12 _:11
+          xu a:16 r:11 l:4
+          xv i:13
+          xx x:10 i:10 v:8
+          xy _:24 l:23 g:6 s:4
+          ya n:48 r:40 l:31 c:14 _:14 w:10
+          yb o:22 a:21 e:18 i:9 u:8 r:8
+          yc l:69 h:62 o:36 e:25 a:20 i:7
+          yd r:112 e:15 a:13 i:8
+          ye r:48 l:31 _:26 a:21 s:20 d:13
+          yf u:7 l:6 i:5 o:4
+          yg o:25 r:14 i:12 e:12 a:7 m:6
+          yh o:17 e:7
+          yi n:52 s:30 p:7 e:5
+          yl l:62 o:59 e:56 _:51 i:41 a:39
+          ym e:70 a:64 p:61 o:56 i:32 _:19
+          yn e:45 a:40 c:36 o:33 t:19 d:16
+          yo n:28 u:21 l:20 t:17 s:15 r:13
+          yp e:113 o:81 h:46 t:35 i:23 a:17
+          yr o:74 i:57 a:44 e:24 u:6 r:5
+          ys t:110 i:90 e:35 _:21 p:17 a:16
+          yt e:73 h:62 o:39 i:32 t:7 a:7
+          yu r:5 p:5 l:4 k:4
+          yw o:26 a:23 i:8 r:7 e:6
+          yx i:9 _:8 o:4
+          yz e:12 a:4
+          za t:58 r:37 _:26 n:20 b:15 p:6
+          ze _:560 r:87 d:39 n:32 s:10 l:10
+          zi n:67 l:27 e:11 t:9 g:7 p:6
+          zl e:32
+          zm a:5
+          zo o:45 n:33 i:21 a:18 _:18 t:12
+          zu r:5 z:4
+          zy _:35 m:24 g:19
+          zz l:33 i:20 a:14 _:14 e:12 y:9
+          END_OF_YOUKEY_FILE
           mkdir -p "$(dirname 'app/src/main/assets/words_en.txt')"
           cat > 'app/src/main/assets/words_en.txt' <<'END_OF_YOUKEY_FILE'
           the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been has had did does made said am
@@ -70,6 +574,7 @@ jobs:
           again against between during without within before under above below while until since both each every another such more less enough already almost often sometimes quite rather too very still yet ever far near away together around through across along among upon off down once twice
           although though however whether either neither unless myself yourself himself herself itself ourselves themselves mine yours hers ours theirs whom whose where why
           great little long much many those here being got went came put find thing where still world very after
+          already also another anyone anything around baby ball bank bed behind birthday black blue body busy care check chicken class clean close coffee college color company cool course crazy cry dad dark date dead dear dinner doctor dog dream drink drive easy eat end enjoy event exactly excited fast favorite few film finally finish fire fish fix floor forget forward front fun funny future garden gave gift glad glass gone gonna goodbye grand green ground group guess guy hair half hate health hold holiday hope hospital hour huge hurt idea inside instead interesting job join kid kitchen knew knowledge lady language laugh least left lunch mad mail mean meeting middle might minute miss mom month mood nearly news nobody noise normal note notice office order outside paper parent party past perfect perhaps person piece plan plane point police pretty probably quick quiet rain ready reason red rest result ride road rock safe save sea season second secret seen sense sentence several share shop shoulder sick side sign simple sing sleep slow smile snow social song sound space speak spend sport spring star station store street strong student stuff subject success sudden summer sun surprise sweet table taste tea teach team terrible test thought throw tired top touch town trip trouble truth useful usually vacation voice wake wall war warm wash wear weather wedding week weekend welcome west wet white wife wind window winter wish wonder wonderful worry wrong yard yellow
           END_OF_YOUKEY_FILE
           mkdir -p "$(dirname 'app/src/main/assets/words_ru.txt')"
           cat > 'app/src/main/assets/words_ru.txt' <<'END_OF_YOUKEY_FILE'
@@ -81,11 +586,89 @@ jobs:
           здравствуйте добрый доброе спокойной благодарю извините прости отлично класс круто окей наверное возможно точно правда согласен согласна понятно ясно жаль рад рада
           над под при про через между перед около вместо кроме среди против потому поэтому однако зато либо будто словно кто кого чего кому чему кем нам нас вам вас им их ним ними ней нее него нему нем весь вся всех всем всего сколько столько чей
           минута час секунда позже скоро давно недавно рано поздно ноль четыре пять шесть семь восемь девять десять сто тысяча
+          работаю работаешь работает работаем работают работал работала работать делаю делаешь делает делаем делают делал делала дела занят занята заняты свободен свободна приезжай приеду приедешь приедем еду едешь едет едем едут иду идешь идет идем идут пошел пошла пошли пойдем пойду пойдешь смотрю смотришь смотрит смотрим смотрят смотрел смотрела читаю читает читал читала пишу пишет пишем пишут писал писала звоню звонит звонил звонила позвони позвонить позвоню напиши написать напишу отправь отправил отправила отправить скинь скинуть скинул скинула покажи показать посмотри посмотреть посмотрю слушай слушать слушаю слышу слышишь слышит слышал слышала говорю говоришь говорим говорят говорил говорила скажи скажу спроси спросить спросил отвечай отвечать ответил ответ ответить думаю думаешь думает думаем думают думал думала подумай подумать знаешь знает знаем знают знал знала узнать узнал хочет хотят хотел хотела можешь можем могут мог могла могли нужно необходимо важно интересно красиво вкусно смешно грустно весело страшно тяжело легко трудно сложно дорого дешево быстро медленно нормально нормальный наверно вероятно сразу вместе рядом далеко близко везде нигде обычно снова вдруг сначала затем наконец особенно слишком совсем почти примерно лишь хотя несмотря поскольку пусть вот вон отсюда оттуда
+          дня дни дней недели месяца года лет часа минуту секунду утра днем вечера вечером ночи ночью полдень начало конец праздник отпуск выходные выходной понедельник вторник среда четверг пятница суббота воскресенье январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь весна лето осень зима погода дождь снег солнце ветер холодно жарко тепло человека людей друга другу другом подруга подруги друзей семье родители маму мамы мамой папу папы папой сын дочь бабушка дедушка дома домой квартира кухня школа школу работу работе работы офис магазин магазине рынок кафе ресторан улице городе стране деньгами цена цены машины машину дороге поезд самолет автобус метро такси билет билеты телефона телефоне ноутбук сообщения сообщении письма фотографии игры игру кино песня книги вопросы проблема проблемы решение идея идеи план планы дела жизни времени места слова история истории здоровье врач больница лекарство обед ужин завтрак чай кофе хлеб молоко мясо рыба сыр яйцо сок пиво вино
+          такой такая такое такие какой какая какое какие чей мой моя моё мои твой твоя твои наш ваш этот эта это эти спасибо большое пожалуйста привет пока увидимся встретимся встреча встречу договорились договорились созвонимся напишу перезвоню позже сейчас буду приду пришлю принесу куплю заберу отдам верну проверю посмотрю сделаю узнаю скажу отвечу
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/Cfg.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/Cfg.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import android.content.SharedPreferences
+
+          /** Все настройки в одном месте (значения по умолчанию тоже здесь). */
+          class Cfg(private val p: SharedPreferences) {
+              val theme get() = p.getInt("theme", 0)          // 0 Material You, 1.. свои цвета
+              val mode get() = p.getInt("mode", 0)            // 0 авто, 1 светлая, 2 тёмная
+              val glass get() = p.getBoolean("glass", false)
+              val glassLvl get() = p.getInt("glassLvl", 60)
+              val keyH get() = p.getInt("kh", 58)             // высота клавиш, dp
+              val side get() = p.getInt("side", 2)            // отступ по бокам, dp
+              val gap get() = p.getInt("kg", 3)               // зазор между клавишами, dp
+              val round get() = p.getInt("round", 70)         // скругление, %
+              val strength get() = p.getInt("strength", 60)   // сила умных зон, %
+              val smart get() = p.getBoolean("smart", true)
+              val ac get() = p.getBoolean("ac", true)
+              val haptic get() = p.getBoolean("haptic", true)
+              val clip get() = p.getBoolean("clip", true)
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/ClipStore.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/ClipStore.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import android.content.Context
+          import org.json.JSONArray
+          import org.json.JSONObject
+
+          /** История буфера обмена. Хранится только на телефоне. Закреплённые записи не удаляются. */
+          class ClipStore(ctx: Context) {
+              class Item(val id: Long, val text: String, var pinned: Boolean)
+
+              val items = ArrayList<Item>()
+              private val sp = ctx.getSharedPreferences("clips", Context.MODE_PRIVATE)
+
+              init {
+                  try {
+                      val a = JSONArray(sp.getString("v", "[]") ?: "[]")
+                      for (i in 0 until a.length()) {
+                          val o = a.getJSONObject(i)
+                          items.add(Item(o.getLong("id"), o.getString("text"), o.optBoolean("pin")))
+                      }
+                  } catch (e: Exception) { items.clear() }
+              }
+
+              fun sorted(): List<Item> = items.sortedByDescending { it.pinned }
+
+              fun add(raw: String) {
+                  val t = raw.trim()
+                  if (t.isEmpty() || t.length > 3000) return
+                  val old = items.firstOrNull { it.text == t }
+                  if (old != null) items.remove(old)
+                  items.add(0, Item(System.nanoTime(), t, old?.pinned ?: false))
+                  var n = 0
+                  val it = items.iterator()
+                  while (it.hasNext()) { val x = it.next(); if (!x.pinned) { n++; if (n > 30) it.remove() } }
+                  save()
+              }
+
+              fun togglePin(id: Long) { items.firstOrNull { it.id == id }?.let { it.pinned = !it.pinned; save() } }
+              fun delete(id: Long) { items.removeAll { it.id == id }; save() }
+              fun clearUnpinned() { items.removeAll { !it.pinned }; save() }
+
+              private fun save() {
+                  val a = JSONArray()
+                  for (x in items) a.put(JSONObject().put("id", x.id).put("text", x.text).put("pin", x.pinned))
+                  sp.edit().putString("v", a.toString()).apply()
+              }
+          }
           END_OF_YOUKEY_FILE
           mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/KeyboardService.kt')"
           cat > 'app/src/main/java/com/youkey/keyboard/KeyboardService.kt' <<'END_OF_YOUKEY_FILE'
           package com.youkey.keyboard
 
+          import android.content.ClipboardManager
+          import android.content.Intent
           import android.content.SharedPreferences
           import android.inputmethodservice.InputMethodService
           import android.os.SystemClock
@@ -98,6 +681,9 @@ jobs:
           class KeyboardService : InputMethodService(), KeyboardView.Listener {
               private lateinit var kv: KeyboardView
               private lateinit var st: SharedPreferences
+              private lateinit var clips: ClipStore
+              private lateinit var clipMgr: ClipboardManager
+              private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { grabClip() }
               private val lexes = HashMap<String, Lexicon>()
               private var lang = "en"
               private val composing = StringBuilder()          // слово, которое сейчас набирается
@@ -108,11 +694,37 @@ jobs:
 
               private fun lex() = lexes.getOrPut(lang) { Lexicon(this, lang) }
 
-              override fun onCreateInputView(): View {
+              override fun onCreate() {
+                  super.onCreate()
                   st = getSharedPreferences("settings", MODE_PRIVATE)
+                  clips = ClipStore(this)
+                  clipMgr = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                  clipMgr.addPrimaryClipChangedListener(clipListener)
+              }
+
+              override fun onDestroy() {
+                  clipMgr.removePrimaryClipChangedListener(clipListener)
+                  super.onDestroy()
+              }
+
+              // Запоминаем скопированное (пароли из менеджеров с пометкой «чувствительное» пропускаем)
+              private fun grabClip() {
+                  if (!st.getBoolean("clip", true)) return
+                  try {
+                      val c = clipMgr.primaryClip ?: return
+                      if (c.itemCount == 0) return
+                      if (c.description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE", false) == true) return
+                      val t = c.getItemAt(0).coerceToText(this)?.toString() ?: return
+                      clips.add(t)
+                      if (::kv.isInitialized) kv.invalidate()
+                  } catch (e: Exception) { }
+              }
+
+              override fun onCreateInputView(): View {
                   lang = st.getString("lang", "en") ?: "en"
                   kv = KeyboardView(this)
                   kv.listener = this
+                  kv.clips = clips
                   kv.setLanguage(lang)
                   kv.lexicon = lex()
                   return kv
@@ -130,11 +742,12 @@ jobs:
                   plain = cls != InputType.TYPE_CLASS_TEXT || v == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
                       v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
                       v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_URI
-                  kv.pal = Palette.load(this)
+                  kv.applySettings()
+                  kv.closePanel()
                   window.window?.navigationBarColor = kv.pal.bg
-                  kv.smart = st.getBoolean("smart", true)
                   kv.shift = 0
                   kv.setSymbols(cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE)
+                  grabClip()
                   refreshSuggest()
                   refreshCaps()
               }
@@ -191,6 +804,21 @@ jobs:
                       }
                   }
                   refreshCaps()
+              }
+
+              override fun onPaste(text: String) {
+                  val ic = currentInputConnection ?: return
+                  commitWord(ic, false)
+                  lastCorr = null
+                  ic.commitText(text, 1)
+                  refreshSuggest()
+                  refreshCaps()
+              }
+
+              override fun onAction(id: Int) {
+                  if (id == KeyboardView.ACTION_SETTINGS) {
+                      startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                  }
               }
 
               private fun del(ic: InputConnection) {
@@ -291,38 +919,54 @@ jobs:
 
           import android.content.Context
           import android.graphics.Canvas
+          import android.graphics.Color
+          import android.graphics.LinearGradient
+          import android.graphics.Matrix
           import android.graphics.Paint
           import android.graphics.Path
+          import android.graphics.RadialGradient
+          import android.graphics.RectF
+          import android.graphics.Shader
           import android.graphics.Typeface
           import android.os.Handler
           import android.os.Looper
           import android.os.SystemClock
+          import android.text.StaticLayout
+          import android.text.TextPaint
+          import android.text.TextUtils
           import android.view.HapticFeedbackConstants
           import android.view.MotionEvent
           import android.view.View
           import kotlin.math.abs
+          import kotlin.math.cos
           import kotlin.math.ln
           import kotlin.math.max
+          import kotlin.math.min
+          import kotlin.math.sin
 
           /**
-           * Клавиатура целиком рисуется здесь: полоса подсказок + 4 ряда клавиш.
+           * Вся клавиатура рисуется здесь: полоса (подсказки или панель значков), 4 ряда клавиш, панель буфера обмена.
            *
-           * Главная фишка — resolve(): касание превращается в клавишу не по «кто под пальцем»,
-           * а по вероятности = (насколько касание близко к клавише) × (насколько буква вероятна после уже набранного).
-           * Поэтому зоны нужных букв незаметно «раздуваются», а ненужных — сжимаются, как на iPhone.
-           * Центр каждой клавиши остаётся «якорем»: туда попадёшь всегда именно в ту букву, на которую нажал.
+           * resolve() — «умные зоны нажатия»: касание превращается в клавишу по вероятности =
+           * (близость касания к клавише) × (вероятность этой буквы после уже набранного).
+           * Центр каждой клавиши — «якорь»: туда попадаешь всегда именно в ту букву, на которую нажал.
            */
           class KeyboardView(ctx: Context) : View(ctx) {
               interface Listener {
                   fun onKey(code: Int)
                   fun onSuggestion(text: String)
+                  fun onPaste(text: String)
+                  fun onAction(id: Int)
               }
+
+              companion object { const val ACTION_SETTINGS = 1 }
 
               private class K(val code: Int, val label: String, val x0: Float, val x1: Float, val row: Int) {
                   val isLetter get() = code > 32 && label.length == 1 && label[0].isLetter()
                   val isChar get() = isLetter || code == Layouts.SPACE
                   var top = 0f
                   var bottom = 0f
+                  var pr = 0f                       // «нажатость» 0..1 для плавной анимации
                   val cx get() = (x0 + x1) / 2
                   val cy get() = (top + bottom) / 2
               }
@@ -337,47 +981,130 @@ jobs:
               var smart = true
               var shift = 0                       // 0 выкл, 1 одна заглавная, 2 caps lock
                   set(v) { field = v; invalidate() }
+              var clips: ClipStore? = null
+
+              private val d = resources.displayMetrics.density
+              private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+              private var cfg = Cfg(prefs)
+              private val stripH = 46 * d
+              private var rowH = 58 * d
+              private var pad = 2 * d
+              private var gap = 3 * d
+              private var round = 0.7f
+              private var glass = false
+              private var haptic = true
+              private var lamBase = 0.66f
+              private var floorP = 0.044f
+              private var anchor = 0.27f
 
               private var lang = "en"
               private var symbols = false
               private val sugg = arrayOfNulls<String>(3)
               private val keys = ArrayList<K>()
               private val ptrs = HashMap<Int, P>()
-
-              private val d = resources.displayMetrics.density
-              private val stripH = 46 * d
-              private val rowH = 54 * d
-              private val pad = 5 * d
-              private val gap = 4 * d
               private var unit = 1f
-              private var offX = 0f      // выученное смещение касаний пальца (в пикселях)
+              private var offX = 0f
               private var offY = 0f
               private var lastShiftTap = 0L
 
-              private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+              private var panel = false
+              private var clipScroll = 0f
+              private var cdownX = 0f
+              private var cdownY = 0f
+              private var cdownScroll = 0f
+              private var cdrag = false
+
               private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+              private val tp = TextPaint(Paint.ANTI_ALIAS_FLAG)
               private val path = Path()
+              private val mtx = Matrix()
               private val handler = Handler(Looper.getMainLooper())
               private val repeat = object : Runnable {
                   override fun run() { listener?.onKey(Layouts.DEL); handler.postDelayed(this, 55) }
               }
+              private var fillSh: LinearGradient? = null
+              private var rimSh: LinearGradient? = null
+              private var hiSh: LinearGradient? = null
+              private var blobs: List<RadialGradient> = emptyList()
 
               init {
                   paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                  tp.typeface = paint.typeface
                   offX = prefs.getFloat("ox", 0f)
                   offY = prefs.getFloat("oy", 0f)
+                  applySettings()
               }
 
               fun setLanguage(l: String) { lang = l; rebuild() }
               fun setSymbols(b: Boolean) { symbols = b; rebuild() }
               fun setSuggestions(l: String?, m: String?, r: String?) { sugg[0] = l; sugg[1] = m; sugg[2] = r; invalidate() }
               fun saveOffsets() { prefs.edit().putFloat("ox", offX).putFloat("oy", offY).apply() }
+              fun closePanel() { panel = false; invalidate() }
+
+              /** Перечитывает настройки: размеры, тема, стекло, сила умных зон. */
+              fun applySettings() {
+                  cfg = Cfg(prefs)
+                  rowH = cfg.keyH * d
+                  pad = cfg.side * d
+                  gap = cfg.gap * d
+                  round = cfg.round / 100f
+                  glass = cfg.glass
+                  smart = cfg.smart
+                  haptic = cfg.haptic
+                  val s = cfg.strength / 100f
+                  lamBase = 0.3f + 0.6f * s
+                  floorP = 0.08f - 0.06f * s
+                  anchor = 0.34f - 0.12f * s
+                  pal = Palette.load(context)
+                  if (!cfg.clip) panel = false
+                  buildGlass()
+                  requestLayout()
+                  rebuild()
+              }
+
+              private fun isDark() = Color.luminance(pal.bg) < 0.5f
+
+              private fun hueShift(c: Int, deg: Float, a: Int): Int {
+                  val h = FloatArray(3)
+                  Color.colorToHSV(c, h)
+                  h[0] = (h[0] + deg + 360f) % 360f
+                  return Color.HSVToColor(a, h)
+              }
+
+              private fun withAlpha(c: Int, a: Int) = (c and 0x00FFFFFF) or (a.coerceIn(0, 255) shl 24)
+
+              private fun mix(a: Int, b: Int, t: Float): Int = Color.argb(
+                  (Color.alpha(a) + (Color.alpha(b) - Color.alpha(a)) * t).toInt(),
+                  (Color.red(a) + (Color.red(b) - Color.red(a)) * t).toInt(),
+                  (Color.green(a) + (Color.green(b) - Color.green(a)) * t).toInt(),
+                  (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).toInt()
+              )
+
+              private fun buildGlass() {
+                  val kh = rowH - gap
+                  if (kh <= 0f) return
+                  val lvl = cfg.glassLvl / 100f
+                  fun w(a: Float) = Color.argb((a * 255).toInt().coerceIn(0, 255), 255, 255, 255)
+                  fillSh = LinearGradient(0f, 0f, 0f, kh, w(0.14f + 0.40f * lvl), w(0.05f + 0.20f * lvl), Shader.TileMode.CLAMP)
+                  rimSh = LinearGradient(0f, 0f, 0f, kh, intArrayOf(w(0.90f), w(0.15f), w(0.45f)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+                  hiSh = LinearGradient(0f, 0f, 0f, kh * 0.5f, w(0.35f), w(0f), Shader.TileMode.CLAMP)
+                  if (width > 0 && height > 0) {
+                      val a = if (isDark()) 150 else 95
+                      val ww = width.toFloat()
+                      val hh = height.toFloat()
+                      blobs = listOf(
+                          RadialGradient(ww * 0.15f, hh * 0.35f, ww * 0.70f, hueShift(pal.accent, 0f, a), hueShift(pal.accent, 0f, 0), Shader.TileMode.CLAMP),
+                          RadialGradient(ww * 0.90f, hh * 0.80f, ww * 0.65f, hueShift(pal.accent, 70f, a), hueShift(pal.accent, 70f, 0), Shader.TileMode.CLAMP),
+                          RadialGradient(ww * 0.55f, hh * 0.02f, ww * 0.50f, hueShift(pal.accent, -60f, a), hueShift(pal.accent, -60f, 0), Shader.TileMode.CLAMP)
+                      )
+                  }
+              }
 
               override fun onMeasure(w: Int, h: Int) {
                   setMeasuredDimension(MeasureSpec.getSize(w), (stripH + 4 * rowH + 2 * pad).toInt())
               }
 
-              override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { rebuild() }
+              override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { buildGlass(); rebuild() }
               override fun onDetachedFromWindow() { handler.removeCallbacks(repeat); super.onDetachedFromWindow() }
 
               private fun rebuild() {
@@ -424,19 +1151,19 @@ jobs:
                   val ph = physical(x, y) ?: return null
                   val lx = lexicon
                   if (!smart || symbols || lx == null || !ph.isChar) return ph
-                  if (dxEff(ph, x) < 0.3f * unit && abs(y - ph.cy) < 0.3f * rowH) return ph   // якорь
+                  if (dxEff(ph, x) < anchor * unit && abs(y - ph.cy) < anchor * rowH) return ph   // якорь
                   val ax = x - offX
                   val ay = y - offY
-                  val lam = if (prefix.isEmpty()) 0.25f else 0.5f      // в начале слова контекста мало — доверяем меньше
+                  val lam = if (prefix.isEmpty()) lamBase * 0.5f else lamBase
                   var best = ph
                   var bs = -1e9f
                   for (k in keys) {
                       if (!k.isChar) continue
-                      val dx = dxEff(k, ax) / (0.30f * unit)
-                      val dy = abs(ay - k.cy) / (0.36f * rowH)
+                      val dx = dxEff(k, ax) / (0.32f * unit)
+                      val dy = abs(ay - k.cy) / (0.38f * rowH)
                       if (dx > 3f || dy > 3f) continue
                       val p = (if (k.code == Layouts.SPACE) lx.spaceProb(prefix) else lx.nextProb(prefix, k.label[0]))
-                          .coerceAtLeast(0.0625f)
+                          .coerceAtLeast(floorP)
                       val s = -0.5f * (dx * dx + dy * dy) + lam * ln(p)
                       if (s > bs) { bs = s; best = k }
                   }
@@ -446,6 +1173,7 @@ jobs:
               // ───────── касания ─────────
 
               override fun onTouchEvent(e: MotionEvent): Boolean {
+                  if (panel) return panelTouch(e)
                   when (e.actionMasked) {
                       MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                           val i = e.actionIndex
@@ -465,7 +1193,7 @@ jobs:
                   if (y < stripH) { ptrs[id] = P(null, true); invalidate(); return }
                   val k = resolve(x, y)
                   ptrs[id] = P(k, false)
-                  performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                  if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                   if (k?.code == Layouts.DEL) {
                       listener?.onKey(Layouts.DEL)
                       handler.postDelayed(repeat, 380)
@@ -480,12 +1208,20 @@ jobs:
                   if (k !== p.key) { p.key = k; invalidate() }
               }
 
+              private fun toolbar() = sugg[0] == null && sugg[1] == null && sugg[2] == null
+
               private fun up(id: Int, x: Float, y: Float) {
                   val p = ptrs.remove(id) ?: return
                   if (p.strip) {
                       if (y < stripH) {
                           val i = (x / (width / 3f)).toInt().coerceIn(0, 2)
-                          sugg[i]?.let { listener?.onSuggestion(it) }
+                          if (toolbar()) {
+                              when (i) {
+                                  0 -> if (cfg.clip && clips != null) { ptrs.clear(); panel = true; clipScroll = 0f }
+                                  1 -> { prefs.edit().putBoolean("glass", !cfg.glass).apply(); applySettings() }
+                                  else -> listener?.onAction(ACTION_SETTINGS)
+                              }
+                          } else sugg[i]?.let { listener?.onSuggestion(it) }
                       }
                       invalidate(); return
                   }
@@ -521,13 +1257,124 @@ jobs:
                   }
               }
 
+              // ───────── панель буфера обмена ─────────
+
+              private val m get() = 8 * d
+              private val cardH get() = 72 * d
+              private val cardW get() = (width - 3 * m) / 2
+              private val bodyTop get() = stripH + 2 * d
+
+              private fun cardRect(i: Int, out: RectF) {
+                  val x = m + (i % 2) * (cardW + m)
+                  val y = bodyTop + m + (i / 2) * (cardH + m) - clipScroll
+                  out.set(x, y, x + cardW, y + cardH)
+              }
+
+              private fun maxScroll(): Float {
+                  val n = clips?.items?.size ?: 0
+                  val content = m + ((n + 1) / 2) * (cardH + m)
+                  return max(0f, content - (height - bodyTop))
+              }
+
+              private fun panelTouch(e: MotionEvent): Boolean {
+                  when (e.actionMasked) {
+                      MotionEvent.ACTION_DOWN -> { cdownX = e.x; cdownY = e.y; cdownScroll = clipScroll; cdrag = false }
+                      MotionEvent.ACTION_MOVE -> {
+                          val dy = e.y - cdownY
+                          if (cdownY > stripH && abs(dy) > 8 * d) cdrag = true
+                          if (cdrag) { clipScroll = (cdownScroll - dy).coerceIn(0f, maxScroll()); invalidate() }
+                      }
+                      MotionEvent.ACTION_UP -> if (!cdrag) panelTap(e.x, e.y)
+                  }
+                  return true
+              }
+
+              private fun panelTap(x: Float, y: Float) {
+                  if (y < stripH) {
+                      if (x < 56 * d) panel = false else if (x > width - 100 * d) clips?.clearUnpinned()
+                      invalidate(); return
+                  }
+                  val list = clips?.sorted() ?: return
+                  val rc = RectF()
+                  for (i in list.indices) {
+                      cardRect(i, rc)
+                      if (!rc.contains(x, y)) continue
+                      if (x > rc.right - 32 * d && y < rc.top + 32 * d) clips?.togglePin(list[i].id)
+                      else if (x > rc.right - 32 * d && y > rc.bottom - 32 * d) clips?.delete(list[i].id)
+                      else { panel = false; listener?.onPaste(list[i].text) }
+                      invalidate(); return
+                  }
+              }
+
+              private fun drawPanel(c: Canvas) {
+                  val list = clips?.sorted() ?: emptyList()
+                  if (list.isEmpty()) {
+                      paint.color = pal.dim
+                      txt(c, "Скопируйте текст — он появится здесь", width / 2f, height / 2f + stripH / 2, 15 * d, width - 40 * d)
+                      return
+                  }
+                  c.save()
+                  c.clipRect(0f, bodyTop, width.toFloat(), height.toFloat())
+                  val rc = RectF()
+                  tp.textSize = 14 * d
+                  tp.color = pal.text
+                  list.forEachIndexed { i, item ->
+                      cardRect(i, rc)
+                      if (rc.bottom < bodyTop || rc.top > height) return@forEachIndexed
+                      val r = 14 * d
+                      paint.style = Paint.Style.FILL
+                      paint.color = if (glass) withAlpha(Color.WHITE, 60) else pal.key
+                      c.drawRoundRect(rc, r, r, paint)
+                      if (glass) {
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = d
+                          paint.color = withAlpha(Color.WHITE, 140)
+                          c.drawRoundRect(rc, r, r, paint)
+                          paint.style = Paint.Style.FILL
+                      }
+                      val tw = (rc.width() - 16 * d - 30 * d).toInt().coerceAtLeast(10)
+                      val sl = StaticLayout.Builder.obtain(item.text, 0, item.text.length, tp, tw)
+                          .setMaxLines(3).setEllipsize(TextUtils.TruncateAt.END).build()
+                      c.save(); c.translate(rc.left + 10 * d, rc.top + 8 * d); sl.draw(c); c.restore()
+                      // закрепить
+                      paint.color = if (item.pinned) pal.accent else pal.dim
+                      paint.style = if (item.pinned) Paint.Style.FILL else Paint.Style.STROKE
+                      paint.strokeWidth = 1.6f * d
+                      c.drawCircle(rc.right - 16 * d, rc.top + 16 * d, 5 * d, paint)
+                      // удалить
+                      paint.style = Paint.Style.STROKE; paint.color = pal.dim; paint.strokeCap = Paint.Cap.ROUND
+                      val ex = rc.right - 16 * d
+                      val ey = rc.bottom - 16 * d
+                      c.drawLine(ex - 4.5f * d, ey - 4.5f * d, ex + 4.5f * d, ey + 4.5f * d, paint)
+                      c.drawLine(ex - 4.5f * d, ey + 4.5f * d, ex + 4.5f * d, ey - 4.5f * d, paint)
+                      paint.style = Paint.Style.FILL
+                  }
+                  c.restore()
+              }
+
               // ───────── рисование ─────────
 
-              override fun onDraw(c: Canvas) {
+              private fun drawBackdrop(c: Canvas) {
                   c.drawColor(pal.bg)
+                  if (!glass) return
+                  paint.style = Paint.Style.FILL
+                  for (b in blobs) { paint.shader = b; c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint) }
+                  paint.shader = null
+              }
+
+              override fun onDraw(c: Canvas) {
+                  drawBackdrop(c)
+                  var anim = false
+                  for (k in keys) {
+                      val t = if (ptrs.values.any { it.key === k }) 1f else 0f
+                      k.pr += (t - k.pr) * 0.4f
+                      if (abs(t - k.pr) < 0.02f) k.pr = t else anim = true
+                  }
                   drawStrip(c)
-                  for (k in keys) drawKey(c, k)
-                  for (p in ptrs.values) { val k = p.key; if (k != null && k.isLetter) drawBubble(c, k) }
+                  if (panel) drawPanel(c) else {
+                      for (k in keys) drawKey(c, k)
+                      for (p in ptrs.values) { val k = p.key; if (k != null && k.isLetter) drawBubble(c, k) }
+                  }
+                  if (anim) postInvalidateOnAnimation()
               }
 
               private fun txt(c: Canvas, s: String, x: Float, cy: Float, size: Float, maxW: Float = 1e9f) {
@@ -540,8 +1387,71 @@ jobs:
                   c.drawText(s, x, cy - (fm.ascent + fm.descent) / 2, paint)
               }
 
+              private fun toolIcon(c: Canvas, kind: Int, x: Float, y: Float, color: Int, filled: Boolean) {
+                  val s = 9 * d
+                  paint.color = color
+                  paint.strokeWidth = 1.8f * d
+                  paint.strokeCap = Paint.Cap.ROUND
+                  paint.strokeJoin = Paint.Join.ROUND
+                  paint.style = if (filled) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
+                  when (kind) {
+                      0 -> {   // буфер обмена
+                          c.drawRoundRect(x - 0.75f * s, y - 0.9f * s, x + 0.75f * s, y + 1.0f * s, 0.25f * s, 0.25f * s, paint)
+                          paint.style = Paint.Style.FILL
+                          c.drawRoundRect(x - 0.4f * s, y - 1.15f * s, x + 0.4f * s, y - 0.65f * s, 0.15f * s, 0.15f * s, paint)
+                          paint.style = Paint.Style.STROKE
+                          c.drawLine(x - 0.35f * s, y, x + 0.35f * s, y, paint)
+                          c.drawLine(x - 0.35f * s, y + 0.45f * s, x + 0.35f * s, y + 0.45f * s, paint)
+                      }
+                      1 -> {   // капля = жидкое стекло
+                          path.reset()
+                          path.moveTo(x, y - s)
+                          path.cubicTo(x + 0.2f * s, y - 0.55f * s, x + 0.8f * s, y - 0.1f * s, x + 0.8f * s, y + 0.35f * s)
+                          path.cubicTo(x + 0.8f * s, y + 0.85f * s, x + 0.45f * s, y + 1.05f * s, x, y + 1.05f * s)
+                          path.cubicTo(x - 0.45f * s, y + 1.05f * s, x - 0.8f * s, y + 0.85f * s, x - 0.8f * s, y + 0.35f * s)
+                          path.cubicTo(x - 0.8f * s, y - 0.1f * s, x - 0.2f * s, y - 0.55f * s, x, y - s)
+                          path.close()
+                          c.drawPath(path, paint)
+                      }
+                      2 -> {   // шестерёнка
+                          paint.style = Paint.Style.STROKE
+                          c.drawCircle(x, y, 0.45f * s, paint)
+                          for (i in 0 until 8) {
+                              val a = i * (Math.PI / 4)
+                              val ca = cos(a).toFloat()
+                              val sa = sin(a).toFloat()
+                              c.drawLine(x + 0.75f * s * ca, y + 0.75f * s * sa, x + 1.0f * s * ca, y + 1.0f * s * sa, paint)
+                          }
+                      }
+                      else -> {   // стрелка «назад»
+                          path.reset()
+                          path.moveTo(x + 0.4f * s, y - 0.8f * s)
+                          path.lineTo(x - 0.4f * s, y)
+                          path.lineTo(x + 0.4f * s, y + 0.8f * s)
+                          paint.style = Paint.Style.STROKE
+                          c.drawPath(path, paint)
+                      }
+                  }
+                  paint.style = Paint.Style.FILL
+              }
+
               private fun drawStrip(c: Canvas) {
                   val w = width / 3f
+                  if (panel) {
+                      toolIcon(c, 3, 28 * d, stripH / 2, pal.text, false)
+                      paint.color = pal.text
+                      txt(c, "Буфер обмена", width / 2f, stripH / 2, 16 * d)
+                      paint.color = pal.accent
+                      txt(c, "Очистить", width - 50 * d, stripH / 2, 14 * d)
+                      return
+                  }
+                  if (toolbar()) {
+                      val cy = stripH / 2
+                      if (cfg.clip) toolIcon(c, 0, w / 2, cy, pal.dim, false)
+                      toolIcon(c, 1, w * 1.5f, cy, if (glass) pal.accent else pal.dim, glass)
+                      toolIcon(c, 2, w * 2.5f, cy, pal.dim, false)
+                      return
+                  }
                   for (i in 0..2) {
                       val s = sugg[i] ?: continue
                       paint.color = if (i == 1) pal.text else pal.dim
@@ -555,23 +1465,59 @@ jobs:
                   }
               }
 
+              private fun glassKey(c: Canvas, k: K, r: Float, tint: Int?) {
+                  val inf = k.pr * 1.5f * d
+                  val l = k.x0 - inf
+                  val t = k.top - inf
+                  val rr = k.x1 + inf
+                  val b = k.bottom + inf
+                  paint.style = Paint.Style.FILL
+                  paint.color = 0x1F000000
+                  c.drawRoundRect(l, t + 1.5f * d, rr, b + 1.5f * d, r, r, paint)            // тень
+                  if (tint != null) { paint.color = tint; c.drawRoundRect(l, t, rr, b, r, r, paint) }
+                  mtx.setTranslate(0f, t)
+                  fillSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRoundRect(l, t, rr, b, r, r, paint); paint.shader = null }
+                  c.save()
+                  path.reset(); path.addRoundRect(l, t, rr, b, r, r, Path.Direction.CW); c.clipPath(path)
+                  hiSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRect(l, t, rr, t + (b - t) * 0.5f, paint); paint.shader = null }
+                  c.restore()
+                  rimSh?.let {
+                      it.setLocalMatrix(mtx); paint.shader = it
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 1.2f * d
+                      c.drawRoundRect(l + 0.6f * d, t + 0.6f * d, rr - 0.6f * d, b - 0.6f * d, r, r, paint)
+                      paint.shader = null; paint.style = Paint.Style.FILL
+                  }
+              }
+
               private fun drawKey(c: Canvas, k: K) {
-                  val down = ptrs.values.any { it.key === k }
                   val isFn = k.code == Layouts.SHIFT || k.code == Layouts.DEL || k.code == Layouts.SYM ||
                       k.code == Layouts.ABC || k.code == Layouts.LANG
-                  var bg = if (k.code == Layouts.ENTER) pal.accent else if (isFn) pal.fn else pal.key
-                  var fg = if (k.code == Layouts.ENTER) pal.onAccent else pal.text
-                  if (k.code == Layouts.SHIFT && shift != 0) { bg = pal.accent; fg = pal.onAccent }
-                  if (down) { bg = pal.keyDown; fg = pal.text }
-                  val r = if (down) 22 * d else 13 * d       // при нажатии клавиша «округляется»
-                  paint.style = Paint.Style.FILL
-                  paint.color = bg
-                  c.drawRoundRect(k.x0, k.top, k.x1, k.bottom, r, r, paint)
+                  val enter = k.code == Layouts.ENTER
+                  val shiftOn = k.code == Layouts.SHIFT && shift != 0
+                  val r0 = round * min(k.x1 - k.x0, k.bottom - k.top) / 2
+                  val r = r0 * (1f + 0.6f * k.pr)               // при нажатии клавиша «округляется»
+                  var fg = if (enter || shiftOn) pal.onAccent else pal.text
+                  if (glass) {
+                      val tint = when { enter || shiftOn -> withAlpha(pal.accent, 215); isFn -> withAlpha(pal.accent, 45); else -> null }
+                      glassKey(c, k, r, tint)
+                      if (k.pr > 0.02f) {
+                          paint.style = Paint.Style.FILL
+                          paint.color = withAlpha(pal.accent, (80 * k.pr).toInt())
+                          c.drawRoundRect(k.x0, k.top, k.x1, k.bottom, r, r, paint)
+                      }
+                  } else {
+                      var bg = if (enter || shiftOn) pal.accent else if (isFn) pal.fn else pal.key
+                      bg = mix(bg, pal.keyDown, k.pr)
+                      if (k.pr > 0.5f) fg = pal.text
+                      paint.style = Paint.Style.FILL
+                      paint.color = bg
+                      c.drawRoundRect(k.x0, k.top, k.x1, k.bottom, r, r, paint)
+                  }
                   paint.color = fg
                   when {
                       k.code == Layouts.SHIFT || k.code == Layouts.DEL || k.code == Layouts.ENTER -> icon(c, k, fg)
                       k.code == Layouts.SPACE -> { paint.color = pal.dim; txt(c, if (lang == "ru") "Русский" else "English", k.cx, k.cy, 13 * d) }
-                      k.isLetter -> txt(c, if (shift != 0) k.label.uppercase() else k.label, k.cx, k.cy, 23 * d)
+                      k.isLetter -> txt(c, if (shift != 0) k.label.uppercase() else k.label, k.cx, k.cy, 24 * d)
                       else -> txt(c, k.label, k.cx, k.cy, if (k.label.length > 1) 15 * d else 22 * d)
                   }
               }
@@ -617,7 +1563,7 @@ jobs:
                   val top = bottom - bh
                   val l = (k.cx - bw / 2).coerceIn(2 * d, width - bw - 2 * d)
                   paint.style = Paint.Style.FILL
-                  paint.color = pal.keyDown
+                  paint.color = if (glass) mix(pal.bg, Color.WHITE, 0.35f) else pal.keyDown
                   c.drawRoundRect(l, top, l + bw, bottom, 16 * d, 16 * d, paint)
                   paint.color = pal.text
                   txt(c, if (shift != 0) k.label.uppercase() else k.label, l + bw / 2, (top + bottom) / 2 - 3 * d, 28 * d)
@@ -714,11 +1660,24 @@ jobs:
               private val words = ArrayList<String>()
               private val sp = ctx.getSharedPreferences("lex_$lang", Context.MODE_PRIVATE)
               private var dirty = false
+              private val ng = HashMap<String, Float>()      // «два символа + следующий» -> вес
+              private val ngSum = HashMap<String, Float>()   // «два символа» -> сумма весов
 
               init {
                   val list = ctx.assets.open("words_$lang.txt").bufferedReader().use { it.readText() }
                       .split(Regex("\\s+")).filter { it.isNotEmpty() }
                   list.forEachIndexed { i, w -> val t = w.lowercase(); base.add(t); add(t, 1000f / (i + 5)) }
+                  try {
+                      ctx.assets.open("ng_$lang.txt").bufferedReader().useLines { ls ->
+                          for (l in ls) {
+                              val q = l.split(' ')
+                              for (i in 1 until q.size) {
+                                  val e = q[i]
+                                  if (e.length > 2 && e[1] == ':') addNg(q[0], if (e[0] == '_') ' ' else e[0], e.substring(2).toFloat())
+                              }
+                          }
+                      }
+                  } catch (e: java.io.IOException) { }
                   for (line in (sp.getString("u", "") ?: "").lines()) {
                       val p = line.split('\t')
                       val c = p.getOrNull(1)?.toIntOrNull() ?: continue
@@ -732,6 +1691,22 @@ jobs:
                   if (old == null) words.add(w)
                   freq[w] = (old ?: 0f) + f
                   for (i in 0..w.length) { val p = w.substring(0, i); prefix[p] = (prefix[p] ?: 0f) + f }
+                  val m = ln(1f + f) * 10f
+                  for (i in 2..w.length) addNg(w.substring(i - 2, i), if (i < w.length) w[i] else ' ', m)
+              }
+
+              private fun addNg(ctx2: String, c: Char, w: Float) {
+                  ng[ctx2 + c] = (ng[ctx2 + c] ?: 0f) + w
+                  ngSum[ctx2] = (ngSum[ctx2] ?: 0f) + w
+              }
+
+              // Если начала слова нет в словаре, смотрим на последние две буквы: «после "ib" чаще идёт "o"»
+              private fun ngProb(p: String, c: Char): Float {
+                  if (p.length < 2) return 1f / n
+                  val ctx2 = p.substring(p.length - 2)
+                  val s = ngSum[ctx2] ?: return 1f / n
+                  if (s < 30f) return 1f / n
+                  return 0.75f * (ng[ctx2 + c] ?: 0f) / s + 0.25f / n
               }
 
               fun isKnown(w: String) = base.contains(w) || (user[w] ?: 0) >= 2
@@ -753,14 +1728,14 @@ jobs:
 
               /** P(следующая буква = c | уже набранное начало слова). */
               fun nextProb(p: String, c: Char): Float {
-                  val total = prefix[p] ?: return 1f / n
+                  val total = prefix[p] ?: return ngProb(p, c)
                   return 0.9f * (prefix[p + c] ?: 0f) / total + 0.1f / n
               }
 
               /** P(слово закончилось, т.е. дальше пробел | начало слова). */
               fun spaceProb(p: String): Float {
                   if (p.isEmpty()) return 0.02f
-                  val total = prefix[p] ?: return 0.15f
+                  val total = prefix[p] ?: return if (p.length >= 2) ngProb(p, ' ').coerceAtLeast(0.02f) else 0.15f
                   return 0.9f * (freq[p] ?: 0f) / total + 0.03f
               }
 
@@ -829,51 +1804,130 @@ jobs:
           import android.app.Activity
           import android.content.Context
           import android.content.Intent
+          import android.content.SharedPreferences
+          import android.graphics.Typeface
           import android.os.Bundle
           import android.provider.Settings
+          import android.view.View
+          import android.view.ViewGroup
           import android.view.inputmethod.InputMethodManager
+          import android.widget.AdapterView
+          import android.widget.ArrayAdapter
           import android.widget.Button
-          import android.widget.EditText
           import android.widget.LinearLayout
           import android.widget.ScrollView
+          import android.widget.SeekBar
+          import android.widget.Spinner
           import android.widget.Switch
           import android.widget.TextView
 
           class MainActivity : Activity() {
+              private lateinit var st: SharedPreferences
+              private lateinit var preview: KeyboardView
+
               override fun onCreate(b: Bundle?) {
                   super.onCreate(b)
+                  st = getSharedPreferences("settings", Context.MODE_PRIVATE)
                   val p = Palette.load(this)
                   val d = resources.displayMetrics.density
-                  val st = getSharedPreferences("settings", Context.MODE_PRIVATE)
+                  fun dp(v: Int) = (v * d).toInt()
+
+                  preview = KeyboardView(this)
+                  preview.lexicon = Lexicon(this, "en")
+                  fun changed() = preview.applySettings()
+
                   val col = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
-                      setPadding((22 * d).toInt(), (40 * d).toInt(), (22 * d).toInt(), (22 * d).toInt())
-                      setBackgroundColor(p.bg)
+                      setPadding(dp(20), dp(36), dp(20), dp(12))
                   }
-                  fun tv(t: String, size: Float, bold: Boolean = false) = TextView(this).apply {
-                      text = t; textSize = size; setTextColor(p.text)
-                      if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
-                      setPadding(0, (8 * d).toInt(), 0, (8 * d).toInt())
+                  fun tv(t: String, size: Float, bold: Boolean = false, color: Int = p.text) = TextView(this).apply {
+                      text = t; textSize = size; setTextColor(color)
+                      if (bold) setTypeface(typeface, Typeface.BOLD)
+                      setPadding(0, dp(8), 0, dp(4))
                   }
                   fun btn(t: String, f: () -> Unit) = Button(this).apply { text = t; setOnClickListener { f() } }
-                  fun sw(t: String, key: String) = Switch(this).apply {
+                  fun sw(t: String, key: String, def: Boolean) = Switch(this).apply {
                       text = t; textSize = 16f; setTextColor(p.text)
-                      isChecked = st.getBoolean(key, true)
-                      setPadding(0, (10 * d).toInt(), 0, (10 * d).toInt())
-                      setOnCheckedChangeListener { _, c -> st.edit().putBoolean(key, c).apply() }
+                      isChecked = st.getBoolean(key, def)
+                      setPadding(0, dp(10), 0, dp(10))
+                      setOnCheckedChangeListener { _, c -> st.edit().putBoolean(key, c).apply(); changed() }
                   }
+                  fun seek(title: String, key: String, lo: Int, hi: Int, def: Int, suffix: String): View {
+                      val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                      val label = tv("", 14f)
+                      val v0 = st.getInt(key, def)
+                      fun upd(v: Int) { label.text = title + ": " + v + suffix }
+                      upd(v0)
+                      val sb = SeekBar(this)
+                      sb.max = hi - lo
+                      sb.progress = (v0 - lo).coerceIn(0, hi - lo)
+                      sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                          override fun onProgressChanged(s: SeekBar?, pr: Int, fromUser: Boolean) {
+                              if (!fromUser) return
+                              val v = lo + pr
+                              st.edit().putInt(key, v).apply(); upd(v); changed()
+                          }
+                          override fun onStartTrackingTouch(s: SeekBar?) {}
+                          override fun onStopTrackingTouch(s: SeekBar?) {}
+                      })
+                      box.addView(label); box.addView(sb)
+                      return box
+                  }
+                  fun spin(title: String, key: String, items: List<String>): View {
+                      val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                      box.addView(tv(title, 14f, false, p.dim))
+                      val sp = Spinner(this)
+                      sp.adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, items) {
+                          override fun getView(pos: Int, v: View?, parent: ViewGroup): View =
+                              (super.getView(pos, v, parent) as TextView).also { it.setTextColor(p.text) }
+                          override fun getDropDownView(pos: Int, v: View?, parent: ViewGroup): View =
+                              (super.getDropDownView(pos, v, parent) as TextView).also { it.setTextColor(p.text); it.setBackgroundColor(p.key) }
+                      }
+                      sp.setSelection(st.getInt(key, 0))
+                      var first = true
+                      sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                          override fun onItemSelected(a: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                              if (first) { first = false; return }
+                              st.edit().putInt(key, pos).apply()
+                              recreate()
+                          }
+                          override fun onNothingSelected(a: AdapterView<*>?) {}
+                      }
+                      box.addView(sp)
+                      return box
+                  }
+
                   col.addView(tv("YouKey", 30f, true))
-                  col.addView(tv("Клавиатура в стиле Material You с умными зонами нажатия, как на iPhone.", 16f))
-                  col.addView(tv("1. Включите клавиатуру в системных настройках\n2. Выберите её для набора текста", 15f))
                   col.addView(btn("1. Включить YouKey") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) })
                   col.addView(btn("2. Выбрать YouKey") {
                       (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
                   })
-                  col.addView(sw("Умные зоны нажатия", "smart"))
-                  col.addView(sw("Автоисправление", "ac"))
-                  col.addView(tv("Проверка:", 14f))
-                  col.addView(EditText(this).apply { hint = "Печатайте здесь"; setTextColor(p.text); setHintTextColor(p.dim) })
-                  setContentView(ScrollView(this).apply { setBackgroundColor(p.bg); addView(col) })
+
+                  col.addView(tv("Внешний вид", 20f, true))
+                  col.addView(spin("Цветовая схема", "theme", listOf("Material You (по обоям)", "Фиолетовая", "Синяя", "Зелёная", "Красная", "Розовая", "Графит")))
+                  col.addView(spin("Тема", "mode", listOf("Как в системе", "Светлая", "Тёмная")))
+                  col.addView(sw("Жидкое стекло", "glass", false))
+                  col.addView(seek("Плотность стекла", "glassLvl", 0, 100, 60, "%"))
+                  col.addView(seek("Высота клавиш", "kh", 44, 72, 58, " dp"))
+                  col.addView(seek("Отступ по бокам", "side", 0, 14, 2, " dp"))
+                  col.addView(seek("Зазор между клавишами", "kg", 0, 8, 3, " dp"))
+                  col.addView(seek("Скругление клавиш", "round", 0, 100, 70, "%"))
+
+                  col.addView(tv("Набор текста", 20f, true))
+                  col.addView(sw("Умные зоны нажатия", "smart", true))
+                  col.addView(seek("Сила умных зон", "strength", 0, 100, 60, "%"))
+                  col.addView(sw("Автоисправление", "ac", true))
+                  col.addView(sw("Вибрация", "haptic", true))
+                  col.addView(sw("История буфера обмена", "clip", true))
+
+                  val scroll = ScrollView(this).apply { addView(col) }
+                  val root = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setBackgroundColor(p.bg)
+                      addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                      addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                  }
+                  setContentView(root)
               }
           }
           END_OF_YOUKEY_FILE
@@ -884,18 +1938,52 @@ jobs:
           import android.R.color as sys
           import android.content.Context
           import android.content.res.Configuration
+          import android.graphics.Color
           import android.os.Build
+          import kotlin.math.abs
 
-          /** Цвета Material You: на Android 12+ берутся из системной палитры (обои), ниже — запасная. */
+          /** Цвета. Тема 0 — Material You (из обоев, Android 12+), остальные — собственные цветовые схемы. */
           class Palette(
               val bg: Int, val key: Int, val keyDown: Int, val fn: Int,
               val accent: Int, val onAccent: Int, val text: Int, val dim: Int
           ) {
               companion object {
+                  // оттенок и насыщенность для тем 1..6: фиолетовая, синяя, зелёная, красная, розовая, графит
+                  private val SEEDS = arrayOf(
+                      floatArrayOf(265f, 1f), floatArrayOf(265f, 1f), floatArrayOf(215f, 1f), floatArrayOf(145f, 0.9f),
+                      floatArrayOf(5f, 1f), floatArrayOf(330f, 1f), floatArrayOf(220f, 0.12f)
+                  )
+
+                  private fun hsl(h: Float, s: Float, l: Float): Int {
+                      val c = (1 - abs(2 * l - 1)) * s
+                      val x = c * (1 - abs((h / 60f) % 2 - 1))
+                      val m = l - c / 2
+                      val rgb = when ((h / 60f).toInt() % 6) {
+                          0 -> floatArrayOf(c, x, 0f); 1 -> floatArrayOf(x, c, 0f); 2 -> floatArrayOf(0f, c, x)
+                          3 -> floatArrayOf(0f, x, c); 4 -> floatArrayOf(x, 0f, c); else -> floatArrayOf(c, 0f, x)
+                      }
+                      return Color.rgb(
+                          ((rgb[0] + m) * 255).toInt().coerceIn(0, 255),
+                          ((rgb[1] + m) * 255).toInt().coerceIn(0, 255),
+                          ((rgb[2] + m) * 255).toInt().coerceIn(0, 255)
+                      )
+                  }
+
+                  private fun seeded(h: Float, s: Float, dark: Boolean): Palette = if (dark) Palette(
+                      hsl(h, .20f * s, .10f), hsl(h, .14f * s, .18f), hsl(h, .35f * s, .32f), hsl(h, .16f * s, .25f),
+                      hsl(h, .70f * s, .80f), hsl(h, .55f * s, .18f), hsl(h, .10f * s, .92f), hsl(h, .07f * s, .62f)
+                  ) else Palette(
+                      hsl(h, .32f * s, .94f), hsl(h, .30f * s, .985f), hsl(h, .55f * s, .84f), hsl(h, .26f * s, .88f),
+                      hsl(h, .50f * s, .42f), Color.WHITE, hsl(h, .20f * s, .10f), hsl(h, .10f * s, .45f)
+                  )
+
                   fun load(ctx: Context): Palette {
-                      val dark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                      val cfg = Cfg(ctx.getSharedPreferences("settings", Context.MODE_PRIVATE))
+                      val sysDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                           Configuration.UI_MODE_NIGHT_YES
-                      if (Build.VERSION.SDK_INT >= 31) {
+                      val dark = when (cfg.mode) { 1 -> false; 2 -> true; else -> sysDark }
+                      val t = cfg.theme.coerceIn(0, SEEDS.size - 1)
+                      if (t == 0 && Build.VERSION.SDK_INT >= 31) {
                           val c = { id: Int -> ctx.getColor(id) }
                           return if (dark) Palette(
                               c(sys.system_neutral1_900), c(sys.system_neutral1_800), c(sys.system_accent1_600),
@@ -907,13 +1995,7 @@ jobs:
                               c(sys.system_neutral1_900), c(sys.system_neutral1_500)
                           )
                       }
-                      return if (dark) Palette(
-                          0xFF211F26.toInt(), 0xFF2B2930.toInt(), 0xFF4A4458.toInt(), 0xFF36343B.toInt(),
-                          0xFFD0BCFF.toInt(), 0xFF381E72.toInt(), 0xFFE6E1E5.toInt(), 0xFF938F99.toInt()
-                      ) else Palette(
-                          0xFFF3EDF7.toInt(), 0xFFFFFBFE.toInt(), 0xFFD0BCFF.toInt(), 0xFFE7E0EC.toInt(),
-                          0xFF6750A4.toInt(), 0xFFFFFFFF.toInt(), 0xFF1C1B1F.toInt(), 0xFF79747E.toInt()
-                      )
+                      return seeded(SEEDS[t][0], SEEDS[t][1], dark)
                   }
               }
           }
