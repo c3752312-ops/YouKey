@@ -711,7 +711,9 @@ jobs:
               val smart get() = p.getBoolean("smart", true)
               val ac get() = p.getBoolean("ac", true)
               val vib get() = p.getInt("vib", 40)             // сила вибрации, 0 = выкл
-              val sound get() = p.getBoolean("sound", false)
+              val snd get() = p.getInt("snd", 1)              // 0 выкл, 1 мягкий, 2 стекло, 3 дерево
+              val sndVol get() = p.getInt("sndVol", 60)
+              val sndPitch get() = p.getInt("sndPitch", 0)    // сдвиг высоты звука, %
               val autoCap get() = p.getBoolean("autoCap", true)
               val numRow get() = p.getBoolean("numRow", false)
               val bubble get() = p.getBoolean("bubble", true)
@@ -863,6 +865,7 @@ jobs:
                       v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_URI
                   kv.applySettings()
                   kv.closePanel()
+                  kv.startSweep()
                   window.window?.navigationBarColor = kv.pal.bg
                   kv.shift = 0
                   kv.setSymbols(cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE)
@@ -1061,7 +1064,8 @@ jobs:
           import android.graphics.RectF
           import android.graphics.Shader
           import android.graphics.Typeface
-          import android.media.AudioManager
+          import android.media.AudioAttributes
+          import android.media.SoundPool
           import android.os.Handler
           import android.os.Looper
           import android.os.SystemClock
@@ -1103,7 +1107,8 @@ jobs:
                   val isChar get() = isLetter || code == Layouts.SPACE
                   var top = 0f
                   var bottom = 0f
-                  var pr = 0f                       // «нажатость» 0..1 для плавной анимации
+                  var pr = 0f                       // «нажатость» 0..1 для плавной анимации (с пружинкой)
+                  var pv = 0f
                   val cx get() = (x0 + x1) / 2
                   val cy get() = (top + bottom) / 2
               }
@@ -1132,7 +1137,6 @@ jobs:
               private var round = 0.7f
               private var glass = false
               private var vib = 40
-              private var sound = false
               private var bubbleOn = true
               private var numRow = false
               private var letterSp = 24
@@ -1170,7 +1174,14 @@ jobs:
               private val dstR = RectF()
               private val handler = Handler(Looper.getMainLooper())
               private val vibrator: Vibrator? = ctx.getSystemService(Vibrator::class.java)
-              private val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+              private var pool: SoundPool? = null
+              private val sids = IntArray(3)
+              private var soundKey = ""
+              private val rnd = java.util.Random()
+              private val inner = Path()
+              private var shimSh: LinearGradient? = null
+              private val shimM = Matrix()
+              private var sweepStart = 0L
               private val repeat = object : Runnable {
                   override fun run() { listener?.onKey(Layouts.DEL); handler.postDelayed(this, 55) }
               }
@@ -1209,12 +1220,12 @@ jobs:
                   glass = cfg.glass
                   smart = cfg.smart
                   vib = cfg.vib
-                  sound = cfg.sound
                   bubbleOn = cfg.bubble
                   numRow = cfg.numRow
                   letterSp = cfg.letterSp
                   outline = cfg.outline
                   refract = cfg.refract
+                  loadSounds()
                   dimA = (cfg.dim * 2.55f).toInt()
                   val s = cfg.strength / 100f
                   lamBase = 0.3f + 0.6f * s
@@ -1244,7 +1255,9 @@ jobs:
 
               private fun withAlpha(c: Int, a: Int) = (c and 0x00FFFFFF) or (a.coerceIn(0, 255) shl 24)
 
-              private fun mix(a: Int, b: Int, t: Float): Int = Color.argb(
+              private fun mix(a: Int, b: Int, t0: Float): Int = mixc(a, b, t0.coerceIn(0f, 1f))
+
+              private fun mixc(a: Int, b: Int, t: Float): Int = Color.argb(
                   (Color.alpha(a) + (Color.alpha(b) - Color.alpha(a)) * t).toInt(),
                   (Color.red(a) + (Color.red(b) - Color.red(a)) * t).toInt(),
                   (Color.green(a) + (Color.green(b) - Color.green(a)) * t).toInt(),
@@ -1258,18 +1271,18 @@ jobs:
                           v.vibrate(VibrationEffect.createOneShot((6 + vib / 8).toLong(), (vib * 2.55f).toInt().coerceIn(1, 255)))
                       }
                   }
-                  if (sound) audio.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, 0.6f)
               }
 
               private fun buildGlass() {
                   val kh = rowH - gap
                   if (kh <= 0f) return
-                  val lvl = cfg.glassLvl / 100f
+                  val lvl = cfg.glassLvl / 100f * (if (isDark()) 0.8f else 1f)
                   fun w(a: Float) = Color.argb((a * 255).toInt().coerceIn(0, 255), 255, 255, 255)
                   fillSh = LinearGradient(0f, 0f, 0f, kh, w(0.14f + 0.40f * lvl), w(0.05f + 0.20f * lvl), Shader.TileMode.CLAMP)
                   rimSh = LinearGradient(0f, 0f, 0f, kh, intArrayOf(w(0.90f), w(0.15f), w(0.50f)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
                   hiSh = LinearGradient(0f, 0f, 0f, kh * 0.5f, w(0.34f), w(0f), Shader.TileMode.CLAMP)
                   glowSh = LinearGradient(0f, kh * 0.55f, 0f, kh, w(0f), w(0.24f), Shader.TileMode.CLAMP)
+                  shimSh = LinearGradient(0f, 0f, 90f * d, 0f, intArrayOf(w(0f), w(0.55f), w(0f)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
                   fringeA = hueShift(pal.accent, 50f, 95)
                   fringeB = hueShift(pal.accent, -50f, 95)
                   if (width > 0 && height > 0) {
@@ -1289,7 +1302,52 @@ jobs:
               }
 
               override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { buildGlass(); rebuild() }
-              override fun onDetachedFromWindow() { handler.removeCallbacks(repeat); super.onDetachedFromWindow() }
+              override fun onDetachedFromWindow() {
+                  handler.removeCallbacks(repeat)
+                  pool?.release(); pool = null; soundKey = ""
+                  super.onDetachedFromWindow()
+              }
+
+              // ───────── звук ─────────
+
+              private fun loadSounds() {
+                  val style = cfg.snd
+                  if (style <= 0) { pool?.release(); pool = null; soundKey = ""; return }
+                  val key = style.toString() + ":" + cfg.sndPitch
+                  if (key == soundKey && pool != null) return
+                  pool?.release()
+                  val p = SoundPool.Builder().setMaxStreams(4).setAudioAttributes(
+                      AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                          .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                  ).build()
+                  try {
+                      for (kind in 0..2) {
+                          val f = File(context.cacheDir, "k_" + style + "_" + kind + ".wav")
+                          f.writeBytes(Synth.make(style, kind, 1f + cfg.sndPitch / 100f))
+                          sids[kind] = p.load(f.path, 1)
+                      }
+                  } catch (e: Exception) { }
+                  pool = p
+                  soundKey = key
+              }
+
+              private fun click(code: Int) {
+                  val p = pool ?: return
+                  val kind = when (code) {
+                      Layouts.DEL -> 1
+                      Layouts.SPACE, Layouts.ENTER, Layouts.SHIFT, Layouts.SYM, Layouts.ABC, Layouts.LANG -> 2
+                      else -> 0
+                  }
+                  val v = cfg.sndVol / 100f
+                  val vol = v * v
+                  p.play(sids[kind], vol, vol, 1, 0, 0.98f + rnd.nextFloat() * 0.04f)
+              }
+
+              /** Проиграть пример звука (для настроек). */
+              fun testSound() { handler.postDelayed({ click(0) }, 300) }
+
+              /** Блик, пробегающий по клавишам при показе клавиатуры (в режиме стекла). */
+              fun startSweep() { sweepStart = SystemClock.uptimeMillis(); invalidate() }
 
               private fun rebuild() {
                   keys.clear()
@@ -1402,6 +1460,7 @@ jobs:
                   val k = resolve(x, y)
                   ptrs[id] = P(k, false, x, y)
                   buzz()
+                  if (k != null) click(k.code)
                   if (k?.code == Layouts.DEL) {
                       listener?.onKey(Layouts.DEL)
                       handler.postDelayed(repeat, 380)
@@ -1604,9 +1663,11 @@ jobs:
                   var anim = false
                   for (k in keys) {
                       val t = if (ptrs.values.any { it.key === k }) 1f else 0f
-                      k.pr += (t - k.pr) * 0.4f
-                      if (abs(t - k.pr) < 0.02f) k.pr = t else anim = true
+                      k.pv = (k.pv + (t - k.pr) * 0.35f) * 0.62f      // пружинка: лёгкий «перелёт» и возврат
+                      k.pr += k.pv
+                      if (abs(t - k.pr) < 0.01f && abs(k.pv) < 0.01f) { k.pr = t; k.pv = 0f } else anim = true
                   }
+                  if (glass && sweepProgress() >= 0f) anim = true
                   drawStrip(c)
                   if (panel) drawPanel(c) else {
                       for (k in keys) drawKey(c, k)
@@ -1703,6 +1764,12 @@ jobs:
                   }
               }
 
+              private fun sweepProgress(): Float {
+                  if (sweepStart == 0L) return -1f
+                  val t = (SystemClock.uptimeMillis() - sweepStart) / 750f
+                  return if (t > 1f) -1f else t
+              }
+
               private fun lens(c: Canvas) {
                   val ph = photo
                   if (ph != null) drawPhoto(c, ph) else drawBlobs(c, 1f)
@@ -1711,7 +1778,8 @@ jobs:
               // Клавиша-«стекло»: тень, линза (фон чуть увеличен и сдвинут), матовая заливка, внутреннее свечение,
               // блик, цветная дисперсия на кромке и вспышка под пальцем
               private fun glassKey(c: Canvas, k: K, r: Float, tint: Int?, pt: P?) {
-                  val inf = k.pr * 2f * d
+                  val pr = k.pr.coerceIn(-0.3f, 1.4f)
+                  val inf = pr * 2.4f * d
                   val l = k.x0 - inf
                   val t = k.top - inf
                   val rr = k.x1 + inf
@@ -1735,6 +1803,17 @@ jobs:
                       c.translate(-k.cx, -k.cy)
                       lens(c)
                       c.restore()
+                      // у самой кромки искажение сильнее — как у настоящего стекла
+                      c.save()
+                      inner.reset()
+                      val ri = max(0f, r - 4f * d)
+                      inner.addRoundRect(l + 4f * d, t + 4f * d, rr - 4f * d, b - 4f * d, ri, ri, Path.Direction.CW)
+                      c.clipOutPath(inner)
+                      c.translate(k.cx, k.cy)
+                      c.scale(1.32f, 1.32f)
+                      c.translate(-k.cx, -k.cy)
+                      lens(c)
+                      c.restore()
                       if (photo != null) c.drawColor(Color.argb(dimA / 2, 0, 0, 0))
                   }
                   mtx.setTranslate(0f, t)
@@ -1742,10 +1821,16 @@ jobs:
                   if (tint != null) { paint.color = tint; c.drawRect(l, t, rr, b, paint) }
                   glowSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRect(l, t, rr, b, paint); paint.shader = null }
                   hiSh?.let { it.setLocalMatrix(mtx); paint.shader = it; c.drawRect(l, t, rr, t + h * 0.5f, paint); paint.shader = null }
+                  val sp = sweepProgress()
+                  if (sp >= 0f) {
+                      shimM.setSkew(-0.35f, 0f)
+                      shimM.postTranslate(-90f * d + sp * (width + 180f * d), 0f)
+                      shimSh?.let { it.setLocalMatrix(shimM); paint.shader = it; c.drawRect(l, t, rr, b, paint); paint.shader = null }
+                  }
                   if (pt != null && k.pr > 0.02f) {
                       val gl = RadialGradient(
                           pt.x.coerceIn(k.x0, k.x1), pt.y.coerceIn(k.top, k.bottom), 38f * d,
-                          withAlpha(pal.accent, (160 * k.pr).toInt()), withAlpha(pal.accent, 0), Shader.TileMode.CLAMP
+                          withAlpha(pal.accent, (160 * pr.coerceIn(0f, 1f)).toInt()), withAlpha(pal.accent, 0), Shader.TileMode.CLAMP
                       )
                       paint.shader = gl; c.drawRect(l, t, rr, b, paint); paint.shader = null
                   }
@@ -2253,12 +2338,12 @@ jobs:
                               st.edit().putInt(key, v).apply(); upd(v); changed()
                           }
                           override fun onStartTrackingTouch(s: SeekBar?) {}
-                          override fun onStopTrackingTouch(s: SeekBar?) {}
+                          override fun onStopTrackingTouch(s: SeekBar?) { if (key.startsWith("snd")) pv.testSound() }
                       })
                       box.addView(label); box.addView(sb)
                       return box
                   }
-                  fun spin(title: String, key: String, items: List<String>): View {
+                  fun spin(title: String, key: String, items: List<String>, def: Int = 0): View {
                       val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
                       box.addView(tv(title, 14f, false, p.dim))
                       val sp = Spinner(this)
@@ -2268,12 +2353,13 @@ jobs:
                           override fun getDropDownView(pos: Int, v: View?, parent: ViewGroup): View =
                               (super.getDropDownView(pos, v, parent) as TextView).also { it.setTextColor(p.text); it.setBackgroundColor(p.key) }
                       }
-                      sp.setSelection(st.getInt(key, 0))
+                      sp.setSelection(st.getInt(key, def))
                       sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                           override fun onItemSelected(a: AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                              if (pos == st.getInt(key, 0)) return          // ничего не изменилось
+                              if (pos == st.getInt(key, def)) return        // ничего не изменилось
                               st.edit().putInt(key, pos).apply()
                               build()                                       // перекрасить экран без пересоздания
+                              if (key == "snd") preview?.testSound()
                           }
                           override fun onNothingSelected(a: AdapterView<*>?) {}
                       }
@@ -2322,7 +2408,9 @@ jobs:
 
                   col.addView(tv("Отклик", 20f, true))
                   col.addView(seek("Сила вибрации (0 — выкл)", "vib", 0, 100, 40, "%"))
-                  col.addView(sw("Звук нажатий", "sound", false))
+                  col.addView(spin("Звук нажатий", "snd", listOf("Выключен", "Мягкий (в духе iOS)", "Стекло", "Дерево"), 1))
+                  col.addView(seek("Громкость звука", "sndVol", 10, 100, 60, "%"))
+                  col.addView(seek("Высота звука", "sndPitch", -40, 30, 0, "%"))
 
                   val sc = ScrollView(this).apply { addView(col) }
                   scroll = sc
@@ -2423,6 +2511,67 @@ jobs:
                       }
                       return seeded(if (t == 7) cfg.hue.toFloat() else SEEDS[t][0], SEEDS[t][1], dark)
                   }
+              }
+          }
+          END_OF_YOUKEY_FILE
+          mkdir -p "$(dirname 'app/src/main/java/com/youkey/keyboard/Synth.kt')"
+          cat > 'app/src/main/java/com/youkey/keyboard/Synth.kt' <<'END_OF_YOUKEY_FILE'
+          package com.youkey.keyboard
+
+          import java.nio.ByteBuffer
+          import java.nio.ByteOrder
+          import kotlin.math.abs
+          import kotlin.math.exp
+          import kotlin.math.min
+          import kotlin.math.sin
+
+          /** Звуки нажатий синтезируются при запуске: короткие затухающие «тоны» + крошечный шумовой щелчок. */
+          object Synth {
+              private const val SR = 22050
+
+              private class Part(val f: Float, val a: Float, val tau: Float)
+
+              /** style: 1 мягкий (в духе iOS), 2 стекло, 3 дерево. kind: 0 буква, 1 удаление, 2 пробел/служебные. */
+              fun make(style: Int, kind: Int, pitch: Float): ByteArray {
+                  val k = when (kind) { 1 -> 0.78f; 2 -> 0.60f; else -> 1f }
+                  return when (style) {
+                      2 -> gen(listOf(Part(3150f * k, 1f, 0.030f), Part(5000f * k, 0.45f, 0.020f), Part(7400f * k, 0.18f, 0.012f)),
+                          0.12f, 0.15f, 0.0015f, 0.0006f, pitch)
+                      3 -> gen(listOf(Part(950f * k, 1f, 0.013f), Part(1550f * k, 0.55f, 0.009f), Part(260f * k, 0.6f, 0.014f)),
+                          0.07f, 0.5f, 0.002f, 0.0004f, pitch)
+                      else -> gen(listOf(Part(1750f * k, 1f, 0.010f), Part(3300f * k, 0.35f, 0.005f), Part(520f * k, 0.5f, 0.008f)),
+                          0.07f, 0.4f, 0.0012f, 0.0004f, pitch)
+                  }
+              }
+
+              private fun gen(parts: List<Part>, dur: Float, noise: Float, noiseTau: Float, attack: Float, pitch: Float): ByteArray {
+                  val n = (SR * dur).toInt()
+                  val s = FloatArray(n)
+                  val rnd = java.util.Random(7)
+                  var lp = 0f
+                  var peak = 1e-6f
+                  for (i in 0 until n) {
+                      val t = i / SR.toFloat()
+                      var v = 0f
+                      for (p in parts) v += p.a * sin(2f * Math.PI.toFloat() * p.f * pitch * t) * exp(-t / p.tau)
+                      if (noise > 0f) {
+                          lp += 0.35f * ((rnd.nextFloat() * 2f - 1f) - lp)
+                          v += noise * lp * exp(-t / noiseTau)
+                      }
+                      val env = if (attack > 0f) min(1f, t / attack) else 1f
+                      val tail = min(1f, (dur - t) / 0.008f)
+                      v *= env * tail
+                      s[i] = v
+                      if (abs(v) > peak) peak = abs(v)
+                  }
+                  val bb = ByteBuffer.allocate(44 + n * 2).order(ByteOrder.LITTLE_ENDIAN)
+                  bb.put("RIFF".toByteArray()); bb.putInt(36 + n * 2)
+                  bb.put("WAVE".toByteArray()); bb.put("fmt ".toByteArray())
+                  bb.putInt(16); bb.putShort(1); bb.putShort(1)
+                  bb.putInt(SR); bb.putInt(SR * 2); bb.putShort(2); bb.putShort(16)
+                  bb.put("data".toByteArray()); bb.putInt(n * 2)
+                  for (x in s) bb.putShort((x / peak * 0.6f * 32767f).toInt().toShort())
+                  return bb.array()
               }
           }
           END_OF_YOUKEY_FILE
